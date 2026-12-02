@@ -26,6 +26,7 @@ export type Database = {
           source: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           appointment_date: string
           appointment_id: string
@@ -58,6 +59,45 @@ export type Database = {
           },
         ]
       }
+      appointment_status_log: {
+        Row: {
+          appointment_id: string
+          changed_at: string
+          changed_by: string
+          id: string
+          new_status: string
+          old_status: string | null
+          via: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id: string
+          changed_at?: string
+          changed_by: string
+          id?: string
+          new_status: string
+          old_status?: string | null
+          via: string
+        }
+        Update: {
+          appointment_id?: string
+          changed_at?: string
+          changed_by?: string
+          id?: string
+          new_status?: string
+          old_status?: string | null
+          via?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_status_log_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           appointment_date: string
@@ -81,6 +121,7 @@ export type Database = {
           source: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           appointment_date: string
           appointment_time: string
@@ -137,6 +178,7 @@ export type Database = {
           resolved: boolean
           subject: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -167,6 +209,7 @@ export type Database = {
           provider_message_id: string | null
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           appointment_id: string
           channel?: string
@@ -206,6 +249,7 @@ export type Database = {
           rating: number
           treatment: string | null
         }
+        ComputedFields: never
         Insert: {
           approved?: boolean
           created_at?: string
@@ -235,6 +279,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -251,21 +296,22 @@ export type Database = {
       }
       whatsapp_sessions: {
         Row: {
-          conversation_history: Json
+          conversation_history: NonNullable<Json>
           created_at: string
           last_message_at: string
           phone_number: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          conversation_history?: Json
+          conversation_history?: NonNullable<Json>
           created_at?: string
           last_message_at?: string
           phone_number: string
           updated_at?: string
         }
         Update: {
-          conversation_history?: Json
+          conversation_history?: NonNullable<Json>
           created_at?: string
           last_message_at?: string
           phone_number?: string
@@ -291,7 +337,7 @@ export type Database = {
         Returns: boolean
       }
       claim_due_1h_reminders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           appointment_time: string
           doctor: string
@@ -351,7 +397,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       normalize_phone_e164: { Args: { _phone: string }; Returns: string }
       record_1h_reminder_result: {
         Args: { p_id: string; p_sent: boolean }
