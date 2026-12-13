@@ -57,6 +57,13 @@
       "when": 1796212770651,
       "tag": "0007_add_appointment_status_log",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797180530436,
+      "tag": "0008_tighten_public_insert_checks",
+      "breakpoints": true
     }
   ]
 }

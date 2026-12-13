@@ -14,6 +14,7 @@
 - [x] Run both requested read-only simulations and list remaining test appointments.
 # Security lock-down
 - [x] Website booking, contact form and staff "New appointment" form saved by the server (service role) with shared rules; CSV export neutralised; tests added.
+- [x] Interim (safe before publish): public review inserts must be unapproved; public appointment inserts must be pending.
 - [ ] Owner publishes the new code (waiting on the owner).
 - [ ] Database lock-down after publish: reviews insert requires approved = false; drop public insert policies on appointments and contact_submissions; immediately run one live website booking and restore the policies if it fails.
 - [ ] Backfill source = unknown, then NOT NULL (no default) + allowed-values check.
