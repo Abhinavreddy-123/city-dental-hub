@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { BLOCKED_MESSAGE, createBooking, createContact, toPublicBookingResult, validateBookingWhen } from "../src/lib/booking.server";
-import { csvCell } from "../src/lib/csv";
+import { csvCell, toCsv } from "../src/lib/csv";
 import { DOCTORS, TIME_SLOTS } from "../src/lib/site";
 
 // Isolated fake database: nothing here touches the clinic's data.
@@ -108,7 +108,7 @@ test("admin duplicate needs the explicit Book anyway override", async () => {
   expect(tables.appointments).toHaveLength(2);
 });
 
-test("website booking is rate-limited to 5 attempts per hour per phone and per IP", async () => {
+test("website booking is rate-limited to 5 attempts per hour per phone and 20 per IP", async () => {
   const db = fakeDb({ appointments: [] });
   const phone = "9555500000";
   const results = [];
@@ -119,8 +119,9 @@ test("website booking is rate-limited to 5 attempts per hour per phone and per I
   expect(tries.slice(0, 5).every((r) => r.ok)).toBe(true);
   expect(tries[5]).toMatchObject({ ok: false, reason: "rate_limited" });
   const byIp = [];
-  for (let i = 0; i < 6; i++) byIp.push(await createBooking(input(), { source: "website", ip: "203.0.113.9", allowAdditional: true, now: NOW, db: fakeDb({ appointments: [] }) }));
-  expect(byIp[5]).toMatchObject({ ok: false, reason: "rate_limited" });
+  for (let i = 0; i < 21; i++) byIp.push(await createBooking(input({ phone: `95666${String(10000 + i)}` }), { source: "website", ip: "203.0.113.9", allowAdditional: true, now: NOW, db: fakeDb({ appointments: [] }) }));
+  expect(byIp.slice(0, 20).every((r) => r.ok)).toBe(true);
+  expect(byIp[20]).toMatchObject({ ok: false, reason: "rate_limited" });
 });
 
 test("contact form: honeypot submissions are dropped, real ones saved unresolved", async () => {
@@ -135,5 +136,8 @@ test("contact form: honeypot submissions are dropped, real ones saved unresolved
 test("CSV export neutralises formula-like cells", () => {
   for (const start of ["=", "+", "-", "@", "\t", "\r"]) expect(csvCell(`${start}cmd`)).toBe(`"'${start}cmd"`);
   expect(csvCell("Ravi")).toBe('"Ravi"');
+  expect(toCsv([{ name: "Ravi", phone: "+91 91107 03836" }])).toBe('"name","phone"\n"Ravi","+91 91107 03836"');
+  expect(toCsv([{ name: "+91 91107 03836", phone: "+1+1" }])).toBe('"name","phone"\n"\'+91 91107 03836","\'+1+1"');
+  expect(toCsv([{ phone: "+SUM(A1)" }])).toBe('"phone"\n"\'+SUM(A1)"');
   expect(csvCell('say "hi"')).toBe('"say ""hi"""');
 });

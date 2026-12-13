@@ -92,7 +92,7 @@ export async function createBooking(input: BookingInput, opts: BookingOptions): 
   if (whenError) return invalid(whenError);
 
   if (opts.source === "website") {
-    const ipOk = opts.ip ? rateLimit(`web-book:ip:${opts.ip}`, 5, HOUR) : true;
+    const ipOk = opts.ip ? rateLimit(`web-book:ip:${opts.ip}`, 20, HOUR) : true;
     const phoneOk = rateLimit(`web-book:phone:${phoneE164}`, 5, HOUR);
     if (!ipOk || !phoneOk) return { ok: false, reason: "rate_limited", message: RATE_LIMIT_MESSAGE };
   }
