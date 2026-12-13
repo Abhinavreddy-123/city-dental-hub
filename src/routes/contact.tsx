@@ -31,12 +31,16 @@ export const Route = createFileRoute("/contact")({
 
 function Contact() {
   const submit = useServerFn(submitContact);
-  const [form, setForm] = useState({ name: "", phone: "", subject: "", message: "" });
+  const [form, setForm] = useState({ name: "", phone: "", subject: "", message: "", website: "" });
   const mut = useMutation({
     mutationFn: async () => submit({ data: form }),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
       toast.success("Message sent. We'll call you back soon.");
-      setForm({ name: "", phone: "", subject: "", message: "" });
+      setForm({ name: "", phone: "", subject: "", message: "", website: "" });
     },
     onError: (e: any) => toast.error(e?.message ?? "Something went wrong"),
   });
@@ -97,6 +101,13 @@ function Contact() {
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); mut.mutate(); }}>
               <div><Label>Name</Label><Input required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
               <div><Label>Phone</Label><Input required type="tel" pattern="[0-9+\s-]{7,}" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+              {/* Honeypot: hidden from people, filled only by bots. */}
+              <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                <label>
+                  Website
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
+                </label>
+              </div>
               <div className="sm:col-span-2"><Label>Subject</Label><Input required value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
               <div className="sm:col-span-2"><Label>Message</Label><Textarea required minLength={5} rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></div>
               <div className="sm:col-span-2">

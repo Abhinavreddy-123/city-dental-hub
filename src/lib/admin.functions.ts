@@ -135,3 +135,25 @@ export const undoAppointmentOutcome = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
+
+/** Staff booking: admin role checked here on the server; source is always "admin". No staff alert, no patient message. */
+export const createAdminAppointment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      name: z.string().trim().min(2).max(100),
+      phone: z.string().trim().min(7).max(20),
+      service: z.string().trim().min(2).max(100),
+      doctor: z.string().trim().min(2).max(100),
+      appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      appointment_time: z.string().trim().min(4).max(10),
+      notes: z.string().trim().max(1000).optional().nullable(),
+      book_anyway: z.boolean().optional(),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await ensureAdmin(context);
+    const { createBooking } = await import("./booking.server");
+    const { book_anyway, ...input } = data;
+    return createBooking(input, { source: "admin", allowAdditional: book_anyway === true });
+  });

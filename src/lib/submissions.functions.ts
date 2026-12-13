@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { queueStaffAlert } from "./staff-alert.server";
 
 function anonClient() {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
@@ -9,41 +9,41 @@ function anonClient() {
   });
 }
 
+function callerIp(): string | null {
+  try {
+    return getRequestIP({ xForwardedFor: true }) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Only these fields are accepted from the browser; status, source and ids are set on the server.
 const appointmentSchema = z.object({
   name: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(7).max(20),
   service: z.string().trim().min(2).max(100),
   doctor: z.string().trim().min(2).max(100),
-  appointment_date: z.string().min(8),
-  appointment_time: z.string().min(4),
+  appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  appointment_time: z.string().trim().min(4).max(10),
   notes: z.string().trim().max(1000).optional().nullable(),
 });
 
 export const submitAppointment = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => appointmentSchema.parse(data))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const SLOT_TAKEN =
-      "Sorry, this slot was just booked by another patient — please choose a different time or doctor";
-
-    let savedId = "";
-    const insertForDoctor = async (doctor: string) => {
-      const supabase = anonClient();
-      savedId = crypto.randomUUID();
-      return supabase
-        .from("appointments")
-        .insert({ ...data, id: savedId, doctor, change_source: "patient", source: "website" });
-    };
-    const notifyStaff = (doctor: string) => {
+    const { createBooking, toPublicBookingResult } = await import("./booking.server");
+    const result = await createBooking(data, { source: "website", ip: callerIp() });
+    if (result.ok) {
       try {
+        const { queueStaffAlert } = await import("./staff-alert.server");
         queueStaffAlert({
           event: "new_booking",
           source: "website",
-          appointment_id: savedId,
+          appointment_id: result.id,
           name: data.name,
           phone: data.phone,
           email: null,
-          doctor,
+          doctor: result.doctor,
           service: data.service,
           appointment_date: data.appointment_date,
           appointment_time: data.appointment_time,
@@ -52,48 +52,8 @@ export const submitAppointment = createServerFn({ method: "POST" })
       } catch (err) {
         console.error("Could not queue staff alert:", err);
       }
-    };
-
-    if (data.doctor === "Any Available") {
-      const fallbackDoctors = ["Dr. Srujana Kota", "Dr. P. Manoranjan Reddy"] as const;
-
-      for (const doctor of fallbackDoctors) {
-        const { error } = await insertForDoctor(doctor);
-        if (!error) {
-          notifyStaff(doctor);
-          return { ok: true as const, doctor };
-        }
-        if (error.code === "23505" || error.message.includes("uq_appointments_active_slot")) {
-          continue;
-        }
-        throw new Error(error.message);
-      }
-
-      return { ok: false as const, reason: "slot_taken" as const, message: SLOT_TAKEN };
     }
-
-    const { data: clash, error: clashError } = await supabaseAdmin
-      .from("appointments")
-      .select("id")
-      .eq("doctor", data.doctor)
-      .eq("appointment_date", data.appointment_date)
-      .eq("appointment_time", data.appointment_time)
-      .neq("status", "cancelled")
-      .maybeSingle();
-    if (clashError) throw new Error(clashError.message);
-    if (clash) {
-      return { ok: false as const, reason: "slot_taken" as const, message: SLOT_TAKEN };
-    }
-
-    const { error } = await insertForDoctor(data.doctor);
-    if (error) {
-      if (error.code === "23505" || error.message.includes("uq_appointments_active_slot")) {
-        return { ok: false as const, reason: "slot_taken" as const, message: SLOT_TAKEN };
-      }
-      throw new Error(error.message);
-    }
-    notifyStaff(data.doctor);
-    return { ok: true as const, doctor: data.doctor };
+    return toPublicBookingResult(result);
   });
 
 const bookedSlotsSchema = z.object({
@@ -121,14 +81,15 @@ const contactSchema = z.object({
   phone: z.string().trim().min(7).max(20),
   subject: z.string().trim().min(2).max(150),
   message: z.string().trim().min(2).max(2000),
+  website: z.string().max(200).optional().nullable(),
 });
 
 export const submitContact = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => contactSchema.parse(data))
   .handler(async ({ data }) => {
-    const supabase = anonClient();
-    const { error } = await supabase.from("contact_submissions").insert(data);
-    if (error) throw new Error(error.message);
+    const { createContact } = await import("./booking.server");
+    const result = await createContact(data, { ip: callerIp() });
+    if (!result.ok) return result;
     return { ok: true as const };
   });
 
@@ -144,7 +105,7 @@ export const submitReview = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => reviewSchema.parse(data))
   .handler(async ({ data }) => {
     const supabase = anonClient();
-    const { error } = await supabase.from("reviews").insert(data);
+    const { error } = await supabase.from("reviews").insert({ ...data, approved: false });
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });

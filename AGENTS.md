@@ -16,3 +16,9 @@
 - WhatsApp duplicate-booking checks reuse the shared upcoming selector with a pending/confirmed allow-list; both phone lookup APIs share latest-patient retrieval to preserve bot compatibility.
 - Claim no-show follow-ups only through the service-role `claim_due_followups` RPC (shares conditions with `followup_candidates`), so the read-only preview and the claiming query can never drift.
 - Appointment status history is written only by the `trg_log_appointment_status_change` DB trigger into service-role-only `appointment_status_log`; `via` derives from `change_source` (staff→admin, patient→whatsapp_bot), so every writer must keep setting `change_source`.
+- Website and admin-portal bookings go only through `createBooking` in `src/lib/booking.server.ts` (service role); it alone sets `status`, `source` and `change_source`, so browsers can never choose them and no public INSERT policy is needed.
+- Public website responses pass through `toPublicBookingResult`; every phone-related block must collapse to the one generic message so the form never reveals which numbers have appointments.
+- Contact messages are saved only through `createContact` (service role, honeypot, `resolved` set server-side).
+- Admin-created bookings send no staff alert and no patient message; the alert payload is labelled `website` and would mislabel them.
+- CSV exports use `toCsv` from `src/lib/csv.ts`, which neutralises formula-leading cells.
+

@@ -69,7 +69,7 @@ export function isClosed(date: string): boolean {
   return Number.isNaN(d.getTime()) || d.getUTCDay() === 0;
 }
 
-function timeToMinutes(time: string): number {
+export function timeToMinutes(time: string): number {
   const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) return 0;
   let hours = parseInt(match[1], 10);
@@ -81,12 +81,16 @@ function timeToMinutes(time: string): number {
 }
 
 /** Finds active appointments whose scheduled time has not passed in India time. */
-export async function findUpcomingAppointments(phoneE164: string, appointmentId?: string) {
+export async function findUpcomingAppointments(
+  phoneE164: string,
+  appointmentId?: string,
+  db: ReturnType<typeof admin> = admin(),
+) {
   const nowIST = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
   const today = nowIST.toISOString().slice(0, 10);
   const nowMinutes = nowIST.getUTCHours() * 60 + nowIST.getUTCMinutes();
 
-  let query = admin()
+  let query = db
     .from("appointments")
     .select(
       "id, name, phone, phone_e164, service, doctor, appointment_date, appointment_time, notes, status, google_event_id, created_at",
@@ -111,6 +115,24 @@ export async function findUpcomingAppointments(phoneE164: string, appointmentId?
   });
 
   return { appointments, error: null };
+}
+
+/** Slot-clash check shared by the website and admin bookings; same rule as the bot's book endpoints. */
+export async function findSlotClash(
+  doctor: string,
+  date: string,
+  time: string,
+  db: ReturnType<typeof admin> = admin(),
+) {
+  const { data, error } = await db
+    .from("appointments")
+    .select("id")
+    .eq("doctor", doctor)
+    .eq("appointment_date", date)
+    .eq("appointment_time", time)
+    .neq("status", "cancelled")
+    .maybeSingle();
+  return { clash: Boolean(data), error };
 }
 
 /**

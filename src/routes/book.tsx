@@ -40,6 +40,7 @@ function Book() {
   const submit = useServerFn(submitAppointment);
   const fetchBooked = useServerFn(getBookedSlots);
   const [done, setDone] = useState<null | { name: string; date: string; time: string; service: string; doctor: string }>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -67,11 +68,15 @@ function Book() {
     },
     onSuccess: (result) => {
       if (!result.ok) {
+        setProblem(result.message);
         toast.error(result.message);
-        void bookedQuery.refetch();
-        setForm((f) => ({ ...f, appointment_time: "" }));
+        if (result.reason === "slot_taken") {
+          void bookedQuery.refetch();
+          setForm((f) => ({ ...f, appointment_time: "" }));
+        }
         return;
       }
+      setProblem(null);
       setDone({
         name: form.name,
         date: form.appointment_date,
@@ -211,6 +216,11 @@ function Book() {
                   <Label htmlFor="notes">Anything we should know? (optional)</Label>
                   <Textarea id="notes" rows={4} maxLength={1000} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
                 </div>
+                {problem && (
+                  <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive sm:col-span-2">
+                    {problem}
+                  </p>
+                )}
                 <div className="sm:col-span-2">
                   <Button
                     type="submit"

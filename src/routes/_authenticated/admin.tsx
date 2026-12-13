@@ -14,6 +14,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { toCsv } from "@/lib/csv";
+import { NewAppointmentDialog } from "@/components/admin/NewAppointmentDialog";
 import {
   getAdminOverview,
   checkIsAdmin,
@@ -48,13 +50,6 @@ function hasStarted(a: { appointment_date: string; appointment_time: string }) {
   if (m[3]!.toUpperCase() === "PM") h += 12;
   const start = new Date(`${a.appointment_date}T${String(h).padStart(2, "0")}:${m[2]}:00+05:30`);
   return start.getTime() <= Date.now();
-}
-
-function toCsv(rows: any[]) {
-  if (!rows.length) return "";
-  const cols = Object.keys(rows[0]);
-  const esc = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
 }
 
 function download(name: string, csv: string) {
@@ -208,6 +203,7 @@ function Admin() {
                 <Button variant="outline" onClick={() => download("appointments.csv", toCsv(filteredAppts))}>
                   <Download className="h-4 w-4" /> Export
                 </Button>
+                <NewAppointmentDialog onCreated={invalidate} />
               </div>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[900px] text-sm">
