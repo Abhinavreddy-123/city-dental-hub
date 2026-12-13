@@ -15,7 +15,8 @@
 # Security lock-down
 - [x] Website booking, contact form and staff "New appointment" form saved by the server (service role) with shared rules; CSV export neutralised; tests added.
 - [x] Interim (safe before publish): public review inserts must be unapproved; public appointment inserts must be pending.
-- [ ] Owner publishes the new code (waiting on the owner).
-- [ ] Database lock-down after publish: reviews insert requires approved = false; drop public insert policies on appointments and contact_submissions; immediately run one live website booking and restore the policies if it fails.
-- [ ] Backfill source = unknown, then NOT NULL (no default) + allowed-values check.
-- [ ] Run and report the requested flow tests. Staff-alert test uses a mock until the owner says staff are warned.
+- [x] Published; live site confirmed on the new version (spam-trap and server validation proofs on the live contact form).
+- [x] Database lock-down: public insert policies on appointments and contact_submissions removed; live website booking passed.
+- [x] Source backfilled to unknown, NOT NULL, allowed-values check.
+- [x] Tested live: website booking (real alert), duplicate block, bot booking, direct outside inserts refused, approved review refused. Test rows removed.
+- [ ] Not yet tested in a browser: staff "New appointment" form and review approval (needs a staff sign-in).

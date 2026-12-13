@@ -64,6 +64,20 @@
       "when": 1797180530436,
       "tag": "0008_tighten_public_insert_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797181084188,
+      "tag": "0009_remove_public_insert_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797181178586,
+      "tag": "0010_require_appointment_source",
+      "breakpoints": true
     }
   ]
 }

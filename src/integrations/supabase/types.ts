@@ -118,7 +118,7 @@ export type Database = {
           reminder_1h_claimed_at: string | null
           reminder_1h_sent_at: string | null
           service: string
-          source: string | null
+          source: string
           status: string
         }
         ComputedFields: never
@@ -141,7 +141,7 @@ export type Database = {
           reminder_1h_claimed_at?: string | null
           reminder_1h_sent_at?: string | null
           service: string
-          source?: string | null
+          source: string
           status?: string
         }
         Update: {
@@ -163,7 +163,7 @@ export type Database = {
           reminder_1h_claimed_at?: string | null
           reminder_1h_sent_at?: string | null
           service?: string
-          source?: string | null
+          source?: string
           status?: string
         }
         Relationships: []
@@ -380,7 +380,7 @@ export type Database = {
           reminder_1h_claimed_at: string | null
           reminder_1h_sent_at: string | null
           service: string
-          source: string | null
+          source: string
           status: string
         }[]
         SetofOptions: {
