@@ -15,6 +15,7 @@
 # Security lock-down (waiting for the owner's plan approval)
 - [ ] Reviews: public inserts only with approved = false.
 - [ ] Website booking and contact form saved by the server with full validation; remove public insert policies after publishing.
+- [ ] Website duplicate block: one generic message, no appointment details, same response for every phone-related block.
 - [ ] Admin "New appointment" form: server-checked admin role, same slot and duplicate rules, explicit "Book anyway", source = admin, staff alert, no patient WhatsApp.
 - [ ] Backfill source = unknown, then NOT NULL and allowed-values check.
 - [ ] Run and report the requested flow tests.
