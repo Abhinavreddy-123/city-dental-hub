@@ -11,6 +11,7 @@ import {
   WA_DOCTORS,
   WA_TIME_SLOTS,
 } from "@/lib/wa.server";
+import { isDoctorUnavailable } from "@/lib/doctor-availability.server";
 
 const emailSchema = z.preprocess(
   (val) => (val === "" ? null : val),
@@ -101,6 +102,10 @@ export const Route = createFileRoute("/api/public/wa/book-appointment")({
             }, { status: 409 });
           }
         }
+
+        const out = await isDoctorUnavailable(input.doctor, input.date, input.time_slot, supabase);
+        if (out.error) return jsonError("db_error", out.error.message, 500);
+        if (out.unavailable) return Response.json({ ok: false, reason: "doctor_unavailable" }, { status: 200 });
 
         // Re-run the availability check right before inserting.
         const { data: clash, error: clashError } = await supabase

@@ -202,6 +202,151 @@ export type Database = {
         }
         Relationships: []
       }
+      doctor_availability_log: {
+        Row: {
+          action: string
+          changed_at: string
+          changed_by: string
+          date: string | null
+          doctor_id: string
+          end_time: string | null
+          id: string
+          start_time: string | null
+          status: string | null
+          via: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          changed_at?: string
+          changed_by: string
+          date?: string | null
+          doctor_id: string
+          end_time?: string | null
+          id?: string
+          start_time?: string | null
+          status?: string | null
+          via: string
+        }
+        Update: {
+          action?: string
+          changed_at?: string
+          changed_by?: string
+          date?: string | null
+          doctor_id?: string
+          end_time?: string | null
+          id?: string
+          start_time?: string | null
+          status?: string | null
+          via?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_availability_log_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doctor_day_status: {
+        Row: {
+          confirmed_at: string
+          date: string
+          doctor_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string
+          date: string
+          doctor_id: string
+          status: string
+        }
+        Update: {
+          confirmed_at?: string
+          date?: string
+          doctor_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_day_status_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doctor_unavailability: {
+        Row: {
+          all_day: boolean
+          created_at: string
+          date: string
+          doctor_id: string
+          end_time: string | null
+          id: string
+          internal_note: string | null
+          start_time: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          all_day?: boolean
+          created_at?: string
+          date: string
+          doctor_id: string
+          end_time?: string | null
+          id?: string
+          internal_note?: string | null
+          start_time?: string | null
+        }
+        Update: {
+          all_day?: boolean
+          created_at?: string
+          date?: string
+          doctor_id?: string
+          end_time?: string | null
+          id?: string
+          internal_note?: string | null
+          start_time?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_unavailability_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      doctors: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          whatsapp_number: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          whatsapp_number?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
       notification_log: {
         Row: {
           appointment_id: string

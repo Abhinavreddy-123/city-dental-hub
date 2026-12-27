@@ -70,7 +70,7 @@ function Book() {
       if (!result.ok) {
         setProblem(result.message);
         toast.error(result.message);
-        if (result.reason === "slot_taken") {
+        if (result.reason === "slot_taken" || result.reason === "doctor_unavailable") {
           void bookedQuery.refetch();
           setForm((f) => ({ ...f, appointment_time: "" }));
         }
@@ -200,7 +200,7 @@ function Book() {
                         const taken = bookedTimes.includes(t);
                         return (
                           <SelectItem key={t} value={t} disabled={taken}>
-                            {t}{taken ? " · Booked" : ""}
+                            {t}{taken ? " · Not available" : ""}
                           </SelectItem>
                         );
                       })}
@@ -208,7 +208,7 @@ function Book() {
                   </Select>
                   {form.doctor !== "Any Available" && form.appointment_date && bookedTimes.length > 0 && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Greyed-out times are already booked for {form.doctor} on this date.
+                      Greyed-out times are not available for {form.doctor} on this date.
                     </p>
                   )}
                 </div>

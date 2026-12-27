@@ -11,6 +11,7 @@ import {
   WA_DOCTORS,
   WA_TIME_SLOTS,
 } from "@/lib/wa.server";
+import { isDoctorUnavailable } from "@/lib/doctor-availability.server";
 
 const bookSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -77,6 +78,12 @@ export const Route = createFileRoute("/api/public/wa/book")({
           .gte("created_at", dayStart);
         if ((recent ?? 0) >= 5) {
           return jsonError("rate_limited", "This number already has 5 bookings in the last 24 hours.", 429);
+        }
+
+        const out = await isDoctorUnavailable(input.doctor, input.date, input.time, supabase);
+        if (out.error) return jsonError("db_error", out.error.message, 500);
+        if (out.unavailable) {
+          return jsonError("doctor_unavailable", "That doctor is not available at this date and time.", 409);
         }
 
         const { data: clash, error: clashError } = await supabase

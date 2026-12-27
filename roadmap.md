@@ -20,3 +20,9 @@
 - [x] Source backfilled to unknown, NOT NULL, allowed-values check.
 - [x] Tested live: website booking (real alert), duplicate block, bot booking, direct outside inserts refused, approved review refused. Test rows removed.
 - [ ] Not yet tested in a browser: staff "New appointment" form and review approval (needs a staff sign-in).
+
+# Archive and doctor availability
+- [x] Admin Delete archives appointments; archived rows are hidden everywhere and free their slot; Show archived + Restore.
+- [x] Doctor availability over WhatsApp: tables, four endpoints, enforcement on every booking path, staff view and WhatsApp-number form; tested with fake data, test rows removed.
+- [ ] Not yet tested in a browser (needs a staff sign-in): Show archived / Restore, the Doctor availability tab, the WhatsApp-number form and the staff "Book anyway" warning.
+- [ ] Owner: publish, then enter each doctor's WhatsApp number in Admin > Doctor availability.

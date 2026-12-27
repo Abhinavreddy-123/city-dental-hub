@@ -74,7 +74,12 @@ export const getBookedSlots = createServerFn({ method: "POST" })
       .neq("status", "cancelled")
           .is("archived_at", null);
     if (error) throw new Error(error.message);
-    return { times: (rows ?? []).map((r) => r.appointment_time) };
+    // Times the doctor is out are greyed out the same way; no reason is sent to the browser.
+    const { blockedSlots, loadUnavailability } = await import("./doctor-availability.server");
+    const { windows, error: windowsError } = await loadUnavailability(data.appointment_date, supabaseAdmin);
+    if (windowsError) throw new Error(windowsError.message);
+    const times = new Set([...(rows ?? []).map((r) => r.appointment_time), ...blockedSlots(windows, data.doctor)]);
+    return { times: [...times] };
   });
 
 const contactSchema = z.object({

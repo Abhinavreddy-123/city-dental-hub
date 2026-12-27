@@ -22,3 +22,5 @@
 - Admin-created bookings send no staff alert and no patient message; the alert payload is labelled `website` and would mislabel them.
 - CSV exports use `toCsv` from `src/lib/csv.ts`, which neutralises formula-leading cells.
 
+- Admin "Delete" on an appointment sets `archived_at` (never a row delete); every appointment read that drives slots, lookups, reminders, follow-ups or the digest must filter `archived_at IS NULL`.
+- Doctor time off lives in `doctor_unavailability` (service-role only); every booking path checks it through `src/lib/doctor-availability.server.ts` (`windowBlocksSlot`: any overlap blocks the slot), and `internal_note` is never returned to patients or the bot.

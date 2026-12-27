@@ -12,6 +12,7 @@ import {
   requireSharedSecret,
   WA_TIME_SLOTS,
 } from "@/lib/wa.server";
+import { isDoctorUnavailable } from "@/lib/doctor-availability.server";
 
 const rescheduleSchema = z.object({
   phone: z.string().trim().min(7).max(20),
@@ -62,6 +63,13 @@ export const Route = createFileRoute("/api/public/wa/reschedule")({
         // Prevent rescheduling into the exact same slot.
         if (appointment.appointment_date === input.newDate && appointment.appointment_time === input.newTime) {
           return jsonError("same_slot", "The new date and time are the same as the current appointment.", 409);
+        }
+
+        // The patient keeps the same doctor; never switch silently.
+        const out = await isDoctorUnavailable(appointment.doctor, input.newDate, input.newTime, supabase);
+        if (out.error) return jsonError("db_error", out.error.message, 500);
+        if (out.unavailable) {
+          return jsonError("doctor_unavailable", "That doctor is not available at the new date and time.", 409);
         }
 
         // Check the new slot is free for this doctor.

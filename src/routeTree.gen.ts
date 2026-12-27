@@ -29,6 +29,10 @@ import { Route as ApiPublicWaBookAppointmentRouteImport } from './routes/api/pub
 import { Route as ApiPublicWaCancelAppointmentRouteImport } from './routes/api/public/wa/cancel-appointment'
 import { Route as ApiPublicWaCheckAvailabilityRouteImport } from './routes/api/public/wa/check-availability'
 import { Route as ApiPublicWaDailyDigestRouteImport } from './routes/api/public/wa/daily-digest'
+import { Route as ApiPublicWaDoctorAvailabilityRouteImport } from './routes/api/public/wa/doctor-availability'
+import { Route as ApiPublicWaDoctorAvailabilityClearRouteImport } from './routes/api/public/wa/doctor-availability-clear'
+import { Route as ApiPublicWaDoctorAvailabilitySetRouteImport } from './routes/api/public/wa/doctor-availability-set'
+import { Route as ApiPublicWaDoctorByPhoneRouteImport } from './routes/api/public/wa/doctor-by-phone'
 import { Route as ApiPublicWaFollowupResultRouteImport } from './routes/api/public/wa/followup-result'
 import { Route as ApiPublicWaFollowupsDueRouteImport } from './routes/api/public/wa/followups-due'
 import { Route as ApiPublicWaLookupRouteImport } from './routes/api/public/wa/lookup'
@@ -141,6 +145,30 @@ const ApiPublicWaDailyDigestRoute = ApiPublicWaDailyDigestRouteImport.update({
   path: '/api/public/wa/daily-digest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWaDoctorAvailabilityRoute =
+  ApiPublicWaDoctorAvailabilityRouteImport.update({
+    id: '/api/public/wa/doctor-availability',
+    path: '/api/public/wa/doctor-availability',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWaDoctorAvailabilityClearRoute =
+  ApiPublicWaDoctorAvailabilityClearRouteImport.update({
+    id: '/api/public/wa/doctor-availability-clear',
+    path: '/api/public/wa/doctor-availability-clear',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWaDoctorAvailabilitySetRoute =
+  ApiPublicWaDoctorAvailabilitySetRouteImport.update({
+    id: '/api/public/wa/doctor-availability-set',
+    path: '/api/public/wa/doctor-availability-set',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWaDoctorByPhoneRoute =
+  ApiPublicWaDoctorByPhoneRouteImport.update({
+    id: '/api/public/wa/doctor-by-phone',
+    path: '/api/public/wa/doctor-by-phone',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWaFollowupResultRoute =
   ApiPublicWaFollowupResultRouteImport.update({
     id: '/api/public/wa/followup-result',
@@ -210,6 +238,10 @@ export interface FileRoutesByFullPath {
   '/api/public/wa/cancel-appointment': typeof ApiPublicWaCancelAppointmentRoute
   '/api/public/wa/check-availability': typeof ApiPublicWaCheckAvailabilityRoute
   '/api/public/wa/daily-digest': typeof ApiPublicWaDailyDigestRoute
+  '/api/public/wa/doctor-availability': typeof ApiPublicWaDoctorAvailabilityRoute
+  '/api/public/wa/doctor-availability-clear': typeof ApiPublicWaDoctorAvailabilityClearRoute
+  '/api/public/wa/doctor-availability-set': typeof ApiPublicWaDoctorAvailabilitySetRoute
+  '/api/public/wa/doctor-by-phone': typeof ApiPublicWaDoctorByPhoneRoute
   '/api/public/wa/followup-result': typeof ApiPublicWaFollowupResultRoute
   '/api/public/wa/followups-due': typeof ApiPublicWaFollowupsDueRoute
   '/api/public/wa/lookup': typeof ApiPublicWaLookupRoute
@@ -240,6 +272,10 @@ export interface FileRoutesByTo {
   '/api/public/wa/cancel-appointment': typeof ApiPublicWaCancelAppointmentRoute
   '/api/public/wa/check-availability': typeof ApiPublicWaCheckAvailabilityRoute
   '/api/public/wa/daily-digest': typeof ApiPublicWaDailyDigestRoute
+  '/api/public/wa/doctor-availability': typeof ApiPublicWaDoctorAvailabilityRoute
+  '/api/public/wa/doctor-availability-clear': typeof ApiPublicWaDoctorAvailabilityClearRoute
+  '/api/public/wa/doctor-availability-set': typeof ApiPublicWaDoctorAvailabilitySetRoute
+  '/api/public/wa/doctor-by-phone': typeof ApiPublicWaDoctorByPhoneRoute
   '/api/public/wa/followup-result': typeof ApiPublicWaFollowupResultRoute
   '/api/public/wa/followups-due': typeof ApiPublicWaFollowupsDueRoute
   '/api/public/wa/lookup': typeof ApiPublicWaLookupRoute
@@ -272,6 +308,10 @@ export interface FileRoutesById {
   '/api/public/wa/cancel-appointment': typeof ApiPublicWaCancelAppointmentRoute
   '/api/public/wa/check-availability': typeof ApiPublicWaCheckAvailabilityRoute
   '/api/public/wa/daily-digest': typeof ApiPublicWaDailyDigestRoute
+  '/api/public/wa/doctor-availability': typeof ApiPublicWaDoctorAvailabilityRoute
+  '/api/public/wa/doctor-availability-clear': typeof ApiPublicWaDoctorAvailabilityClearRoute
+  '/api/public/wa/doctor-availability-set': typeof ApiPublicWaDoctorAvailabilitySetRoute
+  '/api/public/wa/doctor-by-phone': typeof ApiPublicWaDoctorByPhoneRoute
   '/api/public/wa/followup-result': typeof ApiPublicWaFollowupResultRoute
   '/api/public/wa/followups-due': typeof ApiPublicWaFollowupsDueRoute
   '/api/public/wa/lookup': typeof ApiPublicWaLookupRoute
@@ -304,6 +344,10 @@ export interface FileRouteTypes {
     | '/api/public/wa/cancel-appointment'
     | '/api/public/wa/check-availability'
     | '/api/public/wa/daily-digest'
+    | '/api/public/wa/doctor-availability'
+    | '/api/public/wa/doctor-availability-clear'
+    | '/api/public/wa/doctor-availability-set'
+    | '/api/public/wa/doctor-by-phone'
     | '/api/public/wa/followup-result'
     | '/api/public/wa/followups-due'
     | '/api/public/wa/lookup'
@@ -334,6 +378,10 @@ export interface FileRouteTypes {
     | '/api/public/wa/cancel-appointment'
     | '/api/public/wa/check-availability'
     | '/api/public/wa/daily-digest'
+    | '/api/public/wa/doctor-availability'
+    | '/api/public/wa/doctor-availability-clear'
+    | '/api/public/wa/doctor-availability-set'
+    | '/api/public/wa/doctor-by-phone'
     | '/api/public/wa/followup-result'
     | '/api/public/wa/followups-due'
     | '/api/public/wa/lookup'
@@ -365,6 +413,10 @@ export interface FileRouteTypes {
     | '/api/public/wa/cancel-appointment'
     | '/api/public/wa/check-availability'
     | '/api/public/wa/daily-digest'
+    | '/api/public/wa/doctor-availability'
+    | '/api/public/wa/doctor-availability-clear'
+    | '/api/public/wa/doctor-availability-set'
+    | '/api/public/wa/doctor-by-phone'
     | '/api/public/wa/followup-result'
     | '/api/public/wa/followups-due'
     | '/api/public/wa/lookup'
@@ -396,6 +448,10 @@ export interface RootRouteChildren {
   ApiPublicWaCancelAppointmentRoute: typeof ApiPublicWaCancelAppointmentRoute
   ApiPublicWaCheckAvailabilityRoute: typeof ApiPublicWaCheckAvailabilityRoute
   ApiPublicWaDailyDigestRoute: typeof ApiPublicWaDailyDigestRoute
+  ApiPublicWaDoctorAvailabilityRoute: typeof ApiPublicWaDoctorAvailabilityRoute
+  ApiPublicWaDoctorAvailabilityClearRoute: typeof ApiPublicWaDoctorAvailabilityClearRoute
+  ApiPublicWaDoctorAvailabilitySetRoute: typeof ApiPublicWaDoctorAvailabilitySetRoute
+  ApiPublicWaDoctorByPhoneRoute: typeof ApiPublicWaDoctorByPhoneRoute
   ApiPublicWaFollowupResultRoute: typeof ApiPublicWaFollowupResultRoute
   ApiPublicWaFollowupsDueRoute: typeof ApiPublicWaFollowupsDueRoute
   ApiPublicWaLookupRoute: typeof ApiPublicWaLookupRoute
@@ -549,6 +605,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWaDailyDigestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/wa/doctor-availability': {
+      id: '/api/public/wa/doctor-availability'
+      path: '/api/public/wa/doctor-availability'
+      fullPath: '/api/public/wa/doctor-availability'
+      preLoaderRoute: typeof ApiPublicWaDoctorAvailabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/wa/doctor-availability-clear': {
+      id: '/api/public/wa/doctor-availability-clear'
+      path: '/api/public/wa/doctor-availability-clear'
+      fullPath: '/api/public/wa/doctor-availability-clear'
+      preLoaderRoute: typeof ApiPublicWaDoctorAvailabilityClearRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/wa/doctor-availability-set': {
+      id: '/api/public/wa/doctor-availability-set'
+      path: '/api/public/wa/doctor-availability-set'
+      fullPath: '/api/public/wa/doctor-availability-set'
+      preLoaderRoute: typeof ApiPublicWaDoctorAvailabilitySetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/wa/doctor-by-phone': {
+      id: '/api/public/wa/doctor-by-phone'
+      path: '/api/public/wa/doctor-by-phone'
+      fullPath: '/api/public/wa/doctor-by-phone'
+      preLoaderRoute: typeof ApiPublicWaDoctorByPhoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/wa/followup-result': {
       id: '/api/public/wa/followup-result'
       path: '/api/public/wa/followup-result'
@@ -646,6 +730,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicWaCancelAppointmentRoute: ApiPublicWaCancelAppointmentRoute,
   ApiPublicWaCheckAvailabilityRoute: ApiPublicWaCheckAvailabilityRoute,
   ApiPublicWaDailyDigestRoute: ApiPublicWaDailyDigestRoute,
+  ApiPublicWaDoctorAvailabilityRoute: ApiPublicWaDoctorAvailabilityRoute,
+  ApiPublicWaDoctorAvailabilityClearRoute:
+    ApiPublicWaDoctorAvailabilityClearRoute,
+  ApiPublicWaDoctorAvailabilitySetRoute: ApiPublicWaDoctorAvailabilitySetRoute,
+  ApiPublicWaDoctorByPhoneRoute: ApiPublicWaDoctorByPhoneRoute,
   ApiPublicWaFollowupResultRoute: ApiPublicWaFollowupResultRoute,
   ApiPublicWaFollowupsDueRoute: ApiPublicWaFollowupsDueRoute,
   ApiPublicWaLookupRoute: ApiPublicWaLookupRoute,

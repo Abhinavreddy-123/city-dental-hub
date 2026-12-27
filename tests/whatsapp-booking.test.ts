@@ -57,7 +57,21 @@ class Query {
   }
 }
 
-mock.module("@supabase/supabase-js", () => ({ createClient: () => ({ from: () => new Query() }) }));
+// Doctor time off for the isolated store: rows shaped like the server's joined query result.
+let timeOff: { date: string; all_day: boolean; start_time: string | null; end_time: string | null; doctors: { name: string } }[] = [];
+const timeOffQuery = () => {
+  let date = "";
+  const q = {
+    select: () => q,
+    eq: (_c: string, v: string) => { date = v; return q; },
+    then: (resolve: (v: unknown) => unknown) =>
+      Promise.resolve({ data: timeOff.filter((w) => w.date === date), error: null }).then(resolve),
+  };
+  return q;
+};
+mock.module("@supabase/supabase-js", () => ({
+  createClient: () => ({ from: (table: string) => (table === "doctor_unavailability" ? timeOffQuery() : new Query()) }),
+}));
 const { Route: bookRoute } = await import("../src/routes/api/public/wa/book-appointment");
 const { Route: lookupRoute } = await import("../src/routes/api/public/wa/lookup-appointment");
 const { Route: legacyLookupRoute } = await import("../src/routes/api/public/wa/lookup");
@@ -90,7 +104,7 @@ async function call(route: Endpoint, body: unknown, key = "isolated-test-key") {
 const booking = { name: "New Patient", phone_number: "9000000001", service, doctor, date: "2099-11-23", time_slot: time, email: "" };
 
 beforeEach(() => {
-  rows = []; inserts = 0; updated = []; failLookup = false;
+  rows = []; inserts = 0; updated = []; failLookup = false; timeOff = [];
   process.env["N8N_API_KEY"] = "isolated-test-key";
   process.env["SUPABASE_URL"] = "https://isolated.example.test";
   process.env["SUPABASE_SERVICE_ROLE_KEY"] = "isolated-not-a-real-key";
@@ -339,4 +353,52 @@ test("no id with two appointments returns ambiguous list", async () => {
       .toEqual([[idA, "Ravi"], [idB, "Sita"]]);
     expect(updated).toEqual([]);
   }
+});
+
+// Doctor availability (time off recorded over WhatsApp).
+const { Route: availabilityRoute } = await import("../src/routes/api/public/wa/availability");
+const { Route: checkRoute } = await import("../src/routes/api/public/wa/check-availability");
+const out = (over: Partial<(typeof timeOff)[number]> = {}) =>
+  ({ date: "2099-11-23", all_day: true, start_time: null, end_time: null, doctors: { name: doctor! }, ...over });
+
+test("bot booking inside a doctor's time off returns doctor_unavailable and never inserts", async () => {
+  timeOff = [out()];
+  const result = await call(bookRoute, booking);
+  expect(result).toEqual({ status: 200, body: { ok: false, reason: "doctor_unavailable" } });
+  expect(inserts).toBe(0);
+  // The other doctor is still bookable on the same day.
+  const other = await call(bookRoute, { ...booking, doctor: DOCTORS[1]!.name });
+  expect(other.status).toBe(201);
+});
+
+test("check-availability and the slot list report a doctor who is out, and still offer the other doctor", async () => {
+  timeOff = [out({ all_day: false, start_time: "12:15:00", end_time: "12:45:00" })];
+  const blocked = await call(checkRoute, { doctor, date: "2099-11-23", time_slot: "12:00 PM" });
+  expect(blocked.body).toMatchObject({ ok: true, available: false, reason: "doctor_unavailable" });
+  const free = await call(checkRoute, { doctor, date: "2099-11-23", time_slot: "01:00 PM" });
+  expect(free.body).toEqual({ ok: true, available: true, doctor, date: "2099-11-23", time_slot: "01:00 PM" });
+
+  const list = (await call(availabilityRoute, {}, "isolated-test-key")).body;
+  expect(list.ok).toBe(false); // POST without ?date is rejected; use the query string below
+  const handlers = (availabilityRoute as Endpoint).options.server?.handlers as { GET: (a: { request: Request }) => Promise<Response> };
+  const day = await (await handlers.GET({ request: new Request("http://localhost/x?date=2099-11-23", { headers: { "x-api-key": "isolated-test-key" } }) })).json();
+  const mine = day.slots.filter((s: { doctor: string }) => s.doctor === doctor);
+  expect(mine.filter((s: { reason?: string }) => s.reason === "doctor_unavailable").map((s: { time: string }) => s.time)).toEqual(["12:00 PM", "12:30 PM"]);
+  expect(day.slots.filter((s: { doctor: string }) => s.doctor === DOCTORS[1]!.name).every((s: { available: boolean }) => s.available)).toBe(true);
+  expect(day.doctor_unavailable).toBe(false);
+
+  timeOff = DOCTORS.map((d) => out({ doctors: { name: d.name } }));
+  const allOut = await (await handlers.GET({ request: new Request("http://localhost/x?date=2099-11-23", { headers: { "x-api-key": "isolated-test-key" } }) })).json();
+  expect(allOut.doctor_unavailable).toBe(true);
+  expect(allOut.slots.every((s: { available: boolean }) => !s.available)).toBe(true);
+});
+
+test("reschedule into the same doctor's time off returns doctor_unavailable and never switches doctor", async () => {
+  rows = [fixture()];
+  timeOff = [out({ date: "2099-11-24" })];
+  const result = await call(rescheduleRoute, { phone: "9000000001", newDate: "2099-11-24", newTime: time });
+  expect(result.status).toBe(409);
+  expect(result.body.error.code).toBe("doctor_unavailable");
+  expect(rows[0]).toMatchObject({ appointment_date: "2099-11-21", doctor });
+  expect(updated).toEqual([]);
 });

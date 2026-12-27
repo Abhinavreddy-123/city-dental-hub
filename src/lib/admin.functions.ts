@@ -176,11 +176,77 @@ export const createAdminAppointment = createServerFn({ method: "POST" })
       appointment_time: z.string().trim().min(4).max(10),
       notes: z.string().trim().max(1000).optional().nullable(),
       book_anyway: z.boolean().optional(),
+      book_anyway_unavailable: z.boolean().optional(),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
     await ensureAdmin(context);
     const { createBooking } = await import("./booking.server");
-    const { book_anyway, ...input } = data;
-    return createBooking(input, { source: "admin", allowAdditional: book_anyway === true });
+    const { book_anyway, book_anyway_unavailable, ...input } = data;
+    return createBooking(input, {
+      source: "admin",
+      allowAdditional: book_anyway === true,
+      allowUnavailable: book_anyway_unavailable === true,
+    });
+  });
+
+/** Read-only view for staff: each doctor, their WhatsApp number and time off for the next 30 days. */
+export const getDoctorAvailability = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await ensureAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const from = new Date(Date.now() + 5.5 * 60 * 60_000).toISOString().slice(0, 10);
+    const to = new Date(Date.parse(`${from}T00:00:00Z`) + 30 * 86_400_000).toISOString().slice(0, 10);
+    const [doctors, windows] = await Promise.all([
+      supabaseAdmin.from("doctors").select("id, name, whatsapp_number, active").order("name"),
+      supabaseAdmin
+        .from("doctor_unavailability")
+        .select("id, doctor_id, date, all_day, start_time, end_time, internal_note")
+        .gte("date", from)
+        .lte("date", to)
+        .order("date")
+        .order("start_time"),
+    ]);
+    if (doctors.error) throw new Error(doctors.error.message);
+    if (windows.error) throw new Error(windows.error.message);
+    return { from, to, doctors: doctors.data ?? [], windows: windows.data ?? [] };
+  });
+
+/** Staff set or clear a doctor's WhatsApp number here so it never passes through chat or code. */
+export const updateDoctorWhatsapp = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ doctor_id: z.string().uuid(), whatsapp_number: z.string().trim().max(20) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await ensureAdmin(context);
+    const { normalizePhone } = await import("./wa.server");
+    const { logAvailabilityChange } = await import("./doctor-availability.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let number: string | null = null;
+    if (data.whatsapp_number !== "") {
+      number = normalizePhone(data.whatsapp_number);
+      if (!number || !/^\+[1-9][0-9]{7,14}$/.test(number)) {
+        return { ok: false as const, message: "Please enter a valid WhatsApp number, for example +91 98765 43210." };
+      }
+    }
+    const { data: saved, error } = await supabaseAdmin
+      .from("doctors")
+      .update({ whatsapp_number: number })
+      .eq("id", data.doctor_id)
+      .select("id")
+      .maybeSingle();
+    if (error) {
+      if (error.code === "23505") return { ok: false as const, message: "Another doctor already uses this number." };
+      throw new Error(error.message);
+    }
+    if (!saved) return { ok: false as const, message: "Doctor not found." };
+    await logAvailabilityChange(supabaseAdmin, {
+      doctor_id: data.doctor_id,
+      action: number ? "whatsapp_number_set" : "whatsapp_number_cleared",
+      changed_by: context.userId,
+      via: "admin",
+    });
+    return { ok: true as const, whatsapp_number: number };
   });

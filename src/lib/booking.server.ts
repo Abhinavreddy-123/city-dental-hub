@@ -9,6 +9,7 @@ import {
   timeToMinutes,
   WA_DOCTORS,
 } from "@/lib/wa.server";
+import { DOCTOR_UNAVAILABLE_MESSAGE, loadUnavailability, windowBlocksSlot } from "@/lib/doctor-availability.server";
 
 /** The only text the website may show when a phone's existing bookings block a new one. */
 export const BLOCKED_MESSAGE =
@@ -40,6 +41,8 @@ export type BookingOptions = {
   source: "website" | "admin";
   /** Staff-only override of the one-upcoming-appointment-per-phone rule. */
   allowAdditional?: boolean;
+  /** Staff-only override: book inside a doctor's unavailable window. */
+  allowUnavailable?: boolean;
   ip?: string | null;
   now?: number;
   db?: Db;
@@ -47,7 +50,7 @@ export type BookingOptions = {
 
 export type BookingResult =
   | { ok: true; id: string; doctor: string }
-  | { ok: false; reason: "invalid" | "slot_taken" | "rate_limited" | "phone_limit"; message: string }
+  | { ok: false; reason: "invalid" | "slot_taken" | "doctor_unavailable" | "rate_limited" | "phone_limit"; message: string }
   | {
       ok: false;
       reason: "already_has_upcoming";
@@ -136,7 +139,22 @@ export async function createBooking(input: BookingInput, opts: BookingOptions): 
     if ((count ?? 0) >= 5) return { ok: false, reason: "phone_limit", message: BLOCKED_MESSAGE };
   }
 
-  const candidates = input.doctor === ANY_DOCTOR ? FALLBACK_DOCTORS : [input.doctor];
+  const { windows, error: windowsError } = await loadUnavailability(input.appointment_date, db);
+  if (windowsError) {
+    console.error("Booking: doctor availability check failed:", windowsError.message);
+    throw new Error(GENERIC_ERROR);
+  }
+  const isOut = (doctor: string) =>
+    windows.some((w) => w.doctor === doctor && windowBlocksSlot(w, input.appointment_time));
+  const requested = input.doctor === ANY_DOCTOR ? FALLBACK_DOCTORS : [input.doctor];
+  // Doctors who are in come first; ones who are out are only tried with the staff override.
+  const candidates = [
+    ...requested.filter((doctor) => !isOut(doctor)),
+    ...(opts.allowUnavailable === true ? requested.filter(isOut) : []),
+  ];
+  if (candidates.length === 0) {
+    return { ok: false, reason: "doctor_unavailable", message: DOCTOR_UNAVAILABLE_MESSAGE };
+  }
   for (const doctor of candidates) {
     const { clash, error: clashError } = await findSlotClash(
       doctor,

@@ -38,15 +38,24 @@ export function NewAppointmentDialog({ onCreated }: { onCreated: () => void }) {
   const [form, setForm] = useState(EMPTY);
   const [existing, setExisting] = useState<Existing | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Overrides staff have confirmed for this booking; cleared whenever the form changes.
+  const [overrides, setOverrides] = useState({ duplicate: false, unavailable: false });
+  const [doctorOut, setDoctorOut] = useState(false);
 
   const mut = useMutation({
-    mutationFn: (bookAnyway: boolean) =>
-      create({ data: { ...form, notes: form.notes || null, book_anyway: bookAnyway } }),
+    mutationFn: (o: { duplicate: boolean; unavailable: boolean }) => {
+      setOverrides(o);
+      return create({
+        data: { ...form, notes: form.notes || null, book_anyway: o.duplicate, book_anyway_unavailable: o.unavailable },
+      });
+    },
     onSuccess: (result) => {
       if (result.ok) {
         toast.success(`Appointment booked with ${result.doctor}`);
         setForm(EMPTY);
         setExisting(null);
+        setDoctorOut(false);
+        setOverrides({ duplicate: false, unavailable: false });
         setError(null);
         setOpen(false);
         onCreated();
@@ -54,10 +63,17 @@ export function NewAppointmentDialog({ onCreated }: { onCreated: () => void }) {
       }
       if (result.reason === "already_has_upcoming") {
         setExisting(result.existing);
+        setDoctorOut(false);
         setError(null);
         return;
       }
       setExisting(null);
+      if (result.reason === "doctor_unavailable") {
+        setDoctorOut(true);
+        setError(null);
+        return;
+      }
+      setDoctorOut(false);
       setError(result.message);
     },
     onError: (e: unknown) => setError(e instanceof Error ? e.message : "Something went wrong"),
@@ -66,6 +82,8 @@ export function NewAppointmentDialog({ onCreated }: { onCreated: () => void }) {
   const set = (patch: Partial<typeof EMPTY>) => {
     setForm((f) => ({ ...f, ...patch }));
     setExisting(null);
+    setDoctorOut(false);
+    setOverrides({ duplicate: false, unavailable: false });
     setError(null);
   };
   const ready = form.service && form.appointment_date && form.appointment_time;
@@ -87,7 +105,7 @@ export function NewAppointmentDialog({ onCreated }: { onCreated: () => void }) {
           className="grid gap-4 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
-            mut.mutate(false);
+            mut.mutate({ duplicate: false, unavailable: false });
           }}
         >
           <div>
@@ -149,7 +167,16 @@ export function NewAppointmentDialog({ onCreated }: { onCreated: () => void }) {
             <p className="mt-1 text-muted-foreground">
               {existing.name} · {existing.doctor} · {existing.date} at {existing.time}
             </p>
-            <Button type="button" variant="outline" size="sm" className="mt-3" disabled={mut.isPending} onClick={() => mut.mutate(true)}>
+            <Button type="button" variant="outline" size="sm" className="mt-3" disabled={mut.isPending} onClick={() => mut.mutate({ ...overrides, duplicate: true })}>
+              Book anyway
+            </Button>
+          </div>
+        )}
+        {doctorOut && (
+          <div role="alert" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
+            <p className="font-semibold">The doctor is marked unavailable at this time.</p>
+            <p className="mt-1 text-muted-foreground">Choose another time or doctor, or book anyway if the doctor has agreed.</p>
+            <Button type="button" variant="outline" size="sm" className="mt-3" disabled={mut.isPending} onClick={() => mut.mutate({ ...overrides, unavailable: true })}>
               Book anyway
             </Button>
           </div>

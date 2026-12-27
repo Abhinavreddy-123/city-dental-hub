@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toCsv } from "@/lib/csv";
 import { NewAppointmentDialog } from "@/components/admin/NewAppointmentDialog";
+import { DoctorAvailabilityPanel } from "@/components/admin/DoctorAvailabilityPanel";
 import {
   getAdminOverview,
   checkIsAdmin,
@@ -192,6 +193,7 @@ function Admin() {
             <TabsTrigger value="appointments">Appointments</TabsTrigger>
             <TabsTrigger value="contacts">Messages</TabsTrigger>
             <TabsTrigger value="reviews">Reviews</TabsTrigger>
+            <TabsTrigger value="doctors">Doctor availability</TabsTrigger>
           </TabsList>
 
           <TabsContent value="appointments" className="mt-6">
@@ -355,6 +357,10 @@ function Admin() {
                 {reviews.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No reviews yet.</p>}
               </div>
             </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="doctors" className="mt-6">
+            <DoctorAvailabilityPanel />
           </TabsContent>
         </Tabs>
       </Section>

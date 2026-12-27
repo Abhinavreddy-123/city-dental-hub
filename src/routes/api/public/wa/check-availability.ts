@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { admin, jsonError, jsonOk, rateLimit } from "@/lib/wa.server";
+import { isDoctorUnavailable } from "@/lib/doctor-availability.server";
 
 const schema = z.object({
   doctor: z.string().trim().min(2).max(100),
@@ -52,6 +53,12 @@ export const Route = createFileRoute("/api/public/wa/check-availability")({
           .is("archived_at", null)
           .maybeSingle();
         if (error) return jsonError("db_error", error.message, 500);
+
+        const out = await isDoctorUnavailable(doctor, date, time_slot, supabase);
+        if (out.error) return jsonError("db_error", out.error.message, 500);
+        if (out.unavailable) {
+          return jsonOk({ available: false, doctor, date, time_slot, reason: "doctor_unavailable" });
+        }
 
         return jsonOk({ available: !data, doctor, date, time_slot });
       },
