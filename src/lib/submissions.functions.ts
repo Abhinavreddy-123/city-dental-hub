@@ -71,7 +71,8 @@ export const getBookedSlots = createServerFn({ method: "POST" })
       .select("appointment_time")
       .eq("doctor", data.doctor)
       .eq("appointment_date", data.appointment_date)
-      .neq("status", "cancelled");
+      .neq("status", "cancelled")
+          .is("archived_at", null);
     if (error) throw new Error(error.message);
     return { times: (rows ?? []).map((r) => r.appointment_time) };
   });

@@ -39,7 +39,8 @@ async function handleLookup({ request }: { request: Request }) {
     .select(
       "id, name, phone, phone_e164, service, doctor, appointment_date, appointment_time, notes, status, google_event_id, created_at",
     )
-    .eq("phone_e164", phone_e164);
+    .eq("phone_e164", phone_e164)
+    .is("archived_at", null);
 
   if (scope === "upcoming") {
     const today = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);

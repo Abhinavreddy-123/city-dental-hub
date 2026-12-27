@@ -97,7 +97,8 @@ export async function findUpcomingAppointments(
     )
     .eq("phone_e164", phoneE164)
     .gte("appointment_date", today)
-    .in("status", ["pending", "confirmed"]);
+    .in("status", ["pending", "confirmed"])
+    .is("archived_at", null);
 
   if (appointmentId) query = query.eq("id", appointmentId);
 
@@ -131,6 +132,7 @@ export async function findSlotClash(
     .eq("appointment_date", date)
     .eq("appointment_time", time)
     .neq("status", "cancelled")
+          .is("archived_at", null)
     .maybeSingle();
   return { clash: Boolean(data), error };
 }

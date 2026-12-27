@@ -67,8 +67,35 @@ export const deleteAppointment = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await ensureAdmin(context);
-    const { error } = await context.supabase.from("appointments").delete().eq("id", data.id);
+    // "Delete" archives: the row, its status log and digest entries are kept.
+    const { error } = await context.supabase
+      .from("appointments")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", data.id)
+      .is("archived_at", null);
     if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+/** Brings an archived appointment back; refused when its slot has been booked by someone else meanwhile. */
+export const restoreAppointment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await ensureAdmin(context);
+    const { error } = await context.supabase
+      .from("appointments")
+      .update({ archived_at: null })
+      .eq("id", data.id);
+    if (error) {
+      if (error.code === "23505" || error.message.includes("uq_appointments_active_slot")) {
+        return {
+          ok: false as const,
+          message: "This slot has since been booked by another patient. Cancel or move that booking first, then restore.",
+        };
+      }
+      throw new Error(error.message);
+    }
     return { ok: true as const };
   });
 

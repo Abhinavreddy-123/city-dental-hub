@@ -37,7 +37,8 @@ async function handleAvailability({ request }: { request: Request }) {
     .from("appointments")
     .select("doctor, appointment_time, status")
     .eq("appointment_date", date)
-    .neq("status", "cancelled");
+    .neq("status", "cancelled")
+          .is("archived_at", null);
   if (error) return jsonError("db_error", error.message, 500);
 
   const taken = new Set((data ?? []).map((r) => `${r.doctor}|${r.appointment_time}`));

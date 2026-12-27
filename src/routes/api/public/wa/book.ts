@@ -86,6 +86,7 @@ export const Route = createFileRoute("/api/public/wa/book")({
           .eq("appointment_time", input.time)
           .eq("doctor", input.doctor)
           .neq("status", "cancelled")
+          .is("archived_at", null)
           .maybeSingle();
         if (clashError) return jsonError("db_error", clashError.message, 500);
         if (clash) {

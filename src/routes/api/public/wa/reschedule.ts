@@ -72,6 +72,7 @@ export const Route = createFileRoute("/api/public/wa/reschedule")({
           .eq("appointment_time", input.newTime)
           .eq("doctor", appointment.doctor)
           .neq("status", "cancelled")
+          .is("archived_at", null)
           .neq("id", appointment.id)
           .maybeSingle();
         if (clashError) return jsonError("db_error", clashError.message, 500);

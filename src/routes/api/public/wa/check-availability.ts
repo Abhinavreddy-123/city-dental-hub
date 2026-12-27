@@ -49,6 +49,7 @@ export const Route = createFileRoute("/api/public/wa/check-availability")({
           .eq("appointment_date", date)
           .eq("appointment_time", time_slot)
           .neq("status", "cancelled")
+          .is("archived_at", null)
           .maybeSingle();
         if (error) return jsonError("db_error", error.message, 500);
 

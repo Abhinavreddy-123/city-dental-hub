@@ -21,6 +21,7 @@ class Query {
   private payload: Record<string, unknown> | null = null;
   select(_columns: string) { return this; }
   eq(column: keyof Appointment, value: string) { this.filters.push((row) => row[column] === value); return this; }
+  is(column: string, value: null) { this.filters.push((row) => ((row as Record<string, unknown>)[column] ?? null) === value); return this; }
   neq(column: keyof Appointment, value: string) { this.filters.push((row) => row[column] !== value); return this; }
   in(column: keyof Appointment, values: string[]) { this.filters.push((row) => values.includes(row[column] as string)); return this; }
   gte(column: keyof Appointment, value: string) { this.filters.push((row) => String(row[column]) >= value); return this; }

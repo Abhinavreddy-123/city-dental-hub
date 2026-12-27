@@ -25,7 +25,8 @@ export const Route = createFileRoute("/api/public/wa/daily-digest")({
         for (let offset = 0; ; offset += pageSize) {
           const { data, error } = await supabase
             .from("appointment_digest_events")
-            .select("type, name, doctor, appointment_date, appointment_time")
+            .select("type, name, doctor, appointment_date, appointment_time, appointments!inner(archived_at)")
+            .is("appointments.archived_at", null)
             .eq("source", "patient")
             .gte("changed_at", since)
             .order("changed_at", { ascending: true })
@@ -53,6 +54,7 @@ export const Route = createFileRoute("/api/public/wa/daily-digest")({
           .select("appointment_time, name, service, doctor")
           .eq("appointment_date", today)
           .in("status", ["pending", "confirmed"])
+          .is("archived_at", null)
           .order("appointment_time", { ascending: true });
 
         if (todaysError) {

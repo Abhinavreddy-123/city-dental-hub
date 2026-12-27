@@ -110,6 +110,7 @@ export const Route = createFileRoute("/api/public/wa/book-appointment")({
           .eq("appointment_date", input.date)
           .eq("appointment_time", input.time_slot)
           .neq("status", "cancelled")
+          .is("archived_at", null)
           .maybeSingle();
         if (clashError) return jsonError("db_error", clashError.message, 500);
         if (clash) return Response.json({ ok: false, reason: "slot_taken" }, { status: 200 });

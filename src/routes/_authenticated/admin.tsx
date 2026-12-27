@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { LogOut, ShieldAlert, Users, MessageSquare, Star, Trash2, CheckCircle2, XCircle, Search, Download } from "lucide-react";
+import { LogOut, ShieldAlert, Users, MessageSquare, Star, Trash2, CheckCircle2, XCircle, Search, Download, ArchiveRestore } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Section } from "@/components/ui/section";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toCsv } from "@/lib/csv";
 import { NewAppointmentDialog } from "@/components/admin/NewAppointmentDialog";
@@ -21,6 +22,7 @@ import {
   checkIsAdmin,
   updateAppointmentStatus,
   deleteAppointment,
+  restoreAppointment,
   resolveContact,
   deleteContact,
   approveReview,
@@ -75,6 +77,7 @@ function Admin() {
 
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
+  const [showArchived, setShowArchived] = useState(false);
 
   const updStatus = useServerFn(updateAppointmentStatus);
   const delAppt = useServerFn(deleteAppointment);
@@ -89,21 +92,29 @@ function Admin() {
   const undoOutcome = useServerFn(undoAppointmentOutcome);
   const mUndo = useMutation({ mutationFn: (v: { id: string }) => undoOutcome({ data: v }), onSuccess: () => { invalidate(); toast.success("Reverted to confirmed"); }, onError: (e: any) => toast.error(e.message) });
   const mDelAppt = useMutation({ mutationFn: (v: any) => delAppt({ data: v }), onSuccess: () => { invalidate(); toast.success("Deleted"); }, onError: (e: any) => toast.error(e.message) });
+  const restoreAppt = useServerFn(restoreAppointment);
+  const mRestoreAppt = useMutation({
+    mutationFn: (v: { id: string }) => restoreAppt({ data: v }),
+    onSuccess: (r) => { invalidate(); if (r.ok) toast.success("Restored"); else toast.error(r.message); },
+    onError: (e: any) => toast.error(e.message),
+  });
   const mResContact = useMutation({ mutationFn: (v: any) => resContact({ data: v }), onSuccess: () => { invalidate(); toast.success("Updated"); }, onError: (e: any) => toast.error(e.message) });
   const mDelContact = useMutation({ mutationFn: (v: any) => delContact({ data: v }), onSuccess: () => { invalidate(); toast.success("Deleted"); }, onError: (e: any) => toast.error(e.message) });
   const mApprReview = useMutation({ mutationFn: (v: any) => apprReview({ data: v }), onSuccess: () => { invalidate(); qc.invalidateQueries({ queryKey: ["approved-reviews"] }); toast.success("Updated"); }, onError: (e: any) => toast.error(e.message) });
   const mDelReview = useMutation({ mutationFn: (v: any) => delReview({ data: v }), onSuccess: () => { invalidate(); qc.invalidateQueries({ queryKey: ["approved-reviews"] }); toast.success("Deleted"); }, onError: (e: any) => toast.error(e.message) });
 
-  const appts = data.data?.appointments ?? [];
+  const allAppts = data.data?.appointments ?? [];
+  const appts = useMemo(() => allAppts.filter((a: any) => !a.archived_at), [allAppts]);
+  const archivedCount = allAppts.length - appts.length;
   const contacts = data.data?.contacts ?? [];
   const reviews = data.data?.reviews ?? [];
 
-  const filteredAppts = useMemo(() => appts.filter((a: any) => {
+  const filteredAppts = useMemo(() => (showArchived ? allAppts.filter((a: any) => a.archived_at) : appts).filter((a: any) => {
     if (status !== "all" && a.status !== status) return false;
     if (!q) return true;
     const s = q.toLowerCase();
     return [a.name, a.phone, a.service, a.doctor].some((x: any) => x?.toLowerCase().includes(s));
-  }), [appts, q, status]);
+  }), [allAppts, appts, showArchived, q, status]);
 
   const filteredContacts = useMemo(() => contacts.filter((c: any) => {
     if (!q) return true;
@@ -200,6 +211,10 @@ function Admin() {
                     <SelectItem value="cancelled">Cancelled</SelectItem>
                   </SelectContent>
                 </Select>
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label="Show archived" />
+                  Show archived{archivedCount > 0 ? ` (${archivedCount})` : ""}
+                </label>
                 <Button variant="outline" onClick={() => download("appointments.csv", toCsv(filteredAppts))}>
                   <Download className="h-4 w-4" /> Export
                 </Button>
@@ -221,6 +236,17 @@ function Admin() {
                         <td className="p-2">{a.service}</td>
                         <td className="p-2">{a.doctor}</td>
                         <td className="p-2">{a.appointment_date}<br/><span className="text-xs text-muted-foreground">{a.appointment_time}</span></td>
+                        {a.archived_at ? (
+                          <>
+                            <td className="p-2"><Badge variant="secondary">Archived</Badge><p className="mt-1 text-xs capitalize text-muted-foreground">{String(a.status).replace("_", "-")}</p></td>
+                            <td className="p-2">
+                              <Button size="sm" variant="outline" disabled={mRestoreAppt.isPending} onClick={() => mRestoreAppt.mutate({ id: a.id })}>
+                                <ArchiveRestore className="h-4 w-4" /> Restore
+                              </Button>
+                            </td>
+                          </>
+                        ) : (
+                        <>
                         <td className="p-2">
                           <Select value={a.status} onValueChange={(v) => mUpdStatus.mutate({ id: a.id, status: v })}>
                             <SelectTrigger className="h-8 w-32"><SelectValue /></SelectTrigger>
@@ -246,10 +272,12 @@ function Admin() {
                               <Button size="sm" variant="outline" onClick={() => mUpdStatus.mutate({ id: a.id, status: "no_show" })}>No-show</Button>
                             </>
                           )}
-                          <Button size="sm" variant="ghost" onClick={() => { if (confirm("Delete this appointment?")) mDelAppt.mutate({ id: a.id }); }}>
+                          <Button size="sm" variant="ghost" onClick={() => { if (confirm("Delete this appointment? It moves to the archive and can be restored.")) mDelAppt.mutate({ id: a.id }); }}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </td>
+                        </>
+                        )}
                       </tr>
                     ))}
                     {filteredAppts.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">No appointments.</td></tr>}

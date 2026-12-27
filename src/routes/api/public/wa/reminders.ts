@@ -43,6 +43,7 @@ export const Route = createFileRoute("/api/public/wa/reminders")({
           )
           .eq("appointment_date", targetDate)
           .neq("status", "cancelled")
+          .is("archived_at", null)
           .order("appointment_time", { ascending: true })
           .limit(200);
         if (error) return jsonError("db_error", error.message, 500);

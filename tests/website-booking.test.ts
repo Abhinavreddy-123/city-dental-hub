@@ -14,6 +14,7 @@ function fakeDb(tables: Record<string, Row[]>) {
     private rows() { return (tables[this.table] ??= []); }
     select(_c: string, o?: { head?: boolean }) { if (o?.head) this.head = true; return this; }
     eq(c: string, v: unknown) { this.filters.push((r) => r[c] === v); return this; }
+    is(c: string, v: null) { this.filters.push((r) => (r[c] ?? null) === v); return this; }
     neq(c: string, v: unknown) { this.filters.push((r) => r[c] !== v); return this; }
     in(c: string, v: unknown[]) { this.filters.push((r) => v.includes(r[c])); return this; }
     gte(c: string, v: string) { this.filters.push((r) => String(r[c]) >= v); return this; }
@@ -45,7 +46,7 @@ const input = (over: Row = {}) => ({
 });
 const upcoming = (phone: string): Row => ({
   id: "existing", name: "Someone Else", phone, phone_e164: `+91${phone}`, doctor: DOCTORS[1]!.name,
-  appointment_date: "2026-12-16", appointment_time: TIME_SLOTS[0], status: "confirmed", created_at: "2026-12-01T00:00:00Z",
+  appointment_date: "2099-12-16", appointment_time: TIME_SLOTS[0], status: "confirmed", created_at: "2026-12-01T00:00:00Z",
 });
 
 test("website booking is saved with server-set source, status and change_source", async () => {
@@ -140,4 +141,18 @@ test("CSV export neutralises formula-like cells", () => {
   expect(toCsv([{ name: "+91 91107 03836", phone: "+1+1" }])).toBe('"name","phone"\n"\'+91 91107 03836","\'+1+1"');
   expect(toCsv([{ phone: "+SUM(A1)" }])).toBe('"phone"\n"\'+SUM(A1)"');
   expect(csvCell('say "hi"')).toBe('"say ""hi"""');
+});
+
+test("an archived appointment neither holds its slot nor counts as the phone's upcoming appointment", async () => {
+  const phone = "9000077777";
+  const archived = { ...upcoming(phone), doctor, appointment_date: "2026-12-15", appointment_time: time, archived_at: "2026-12-14T00:00:00Z" };
+  const tables = { appointments: [archived] };
+  const result = await createBooking(input({ phone }), { source: "website", now: NOW, db: fakeDb(tables) });
+  expect(result.ok).toBe(true);
+  // The same row, not archived, blocks both ways.
+  const live = { appointments: [{ ...archived, archived_at: null }] };
+  const blocked = await createBooking(input({ phone }), { source: "website", now: NOW, db: fakeDb(live) });
+  expect(blocked.ok).toBe(false);
+  const taken = await createBooking(input(), { source: "website", now: NOW, db: fakeDb(live) });
+  expect(taken).toMatchObject({ ok: false, reason: "slot_taken" });
 });

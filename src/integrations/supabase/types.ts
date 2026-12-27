@@ -102,6 +102,7 @@ export type Database = {
         Row: {
           appointment_date: string
           appointment_time: string
+          archived_at: string | null
           change_source: string
           created_at: string
           doctor: string
@@ -125,6 +126,7 @@ export type Database = {
         Insert: {
           appointment_date: string
           appointment_time: string
+          archived_at?: string | null
           change_source?: string
           created_at?: string
           doctor: string
@@ -147,6 +149,7 @@ export type Database = {
         Update: {
           appointment_date?: string
           appointment_time?: string
+          archived_at?: string | null
           change_source?: string
           created_at?: string
           doctor?: string
@@ -364,6 +367,7 @@ export type Database = {
         Returns: {
           appointment_date: string
           appointment_time: string
+          archived_at: string | null
           change_source: string
           created_at: string
           doctor: string
