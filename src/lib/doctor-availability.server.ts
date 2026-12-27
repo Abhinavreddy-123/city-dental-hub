@@ -1,5 +1,5 @@
 import { TIME_SLOTS } from "@/lib/site";
-import { admin, isClosed, timeToMinutes } from "@/lib/wa.server";
+import { admin, findSlotClash, isClosed, timeToMinutes, WA_DOCTORS } from "@/lib/wa.server";
 
 type Db = ReturnType<typeof admin>;
 
@@ -131,4 +131,130 @@ export async function logAvailabilityChange(
 /** Who to record for a WhatsApp change: the phone n8n passes, else the doctor's own number, else "n8n". */
 export function changedByFrom(phone: string | null | undefined, doctorNumber: string | null): string {
   return phone?.trim() || doctorNumber || "n8n";
+}
+
+// ---- "Needs attention": computed on every read, never stored ----
+
+export type DatedWindow = Window & { date: string };
+type SlotRef = { doctor: string; appointment_date: string; appointment_time: string };
+
+/** True when the appointment's 30-minute slot overlaps a time-off window of its OWN doctor on its date. */
+export function isAffected(a: SlotRef, windows: DatedWindow[]): boolean {
+  return windows.some(
+    (w) => w.doctor === a.doctor && w.date === a.appointment_date && windowBlocksSlot(w, a.appointment_time),
+  );
+}
+
+/** The clinic's other doctor, or null when the name is not one of the two. */
+export function otherDoctor(doctor: string): string | null {
+  if (!WA_DOCTORS.includes(doctor)) return null;
+  const others = WA_DOCTORS.filter((d) => d !== doctor);
+  return others.length === 1 ? others[0]! : null;
+}
+
+/**
+ * Upcoming appointments (pending or confirmed, not archived, start time not passed in India time)
+ * that sit inside a time-off window of their doctor. Pass `date` to look at one day only.
+ */
+export async function findAffectedUpcoming(opts: { date?: string; now?: number; db?: Db } = {}) {
+  const db = opts.db ?? admin();
+  const nowIST = new Date((opts.now ?? Date.now()) + 5.5 * 60 * 60_000);
+  const today = nowIST.toISOString().slice(0, 10);
+  const nowMinutes = nowIST.getUTCHours() * 60 + nowIST.getUTCMinutes();
+  const empty = { appointments: [], windows: [] as DatedWindow[] };
+  if (opts.date && opts.date < today) return { ...empty, error: null };
+
+  let windowQuery = db.from("doctor_unavailability").select("date, all_day, start_time, end_time, doctors!inner(name)");
+  windowQuery = opts.date ? windowQuery.eq("date", opts.date) : windowQuery.gte("date", today);
+  const { data: windowRows, error: windowError } = await windowQuery.limit(1000);
+  if (windowError) return { ...empty, error: windowError };
+  const windows: DatedWindow[] = (windowRows ?? []).map((row) => ({
+    doctor: row.doctors.name,
+    date: row.date,
+    all_day: row.all_day,
+    start_time: row.start_time,
+    end_time: row.end_time,
+  }));
+  if (windows.length === 0) return { ...empty, error: null };
+
+  let query = db
+    .from("appointments")
+    .select("id, name, phone, phone_e164, doctor, appointment_date, appointment_time, status")
+    .in("status", ["pending", "confirmed"])
+    .is("archived_at", null);
+  query = opts.date ? query.eq("appointment_date", opts.date) : query.gte("appointment_date", today);
+  const { data, error } = await query.limit(1000);
+  if (error) return { ...empty, windows, error };
+
+  const appointments = (data ?? [])
+    .filter((a) => a.appointment_date > today || timeToMinutes(a.appointment_time) > nowMinutes)
+    .filter((a) => isAffected(a, windows))
+    .sort(
+      (a, b) =>
+        a.appointment_date.localeCompare(b.appointment_date) ||
+        timeToMinutes(a.appointment_time) - timeToMinutes(b.appointment_time),
+    );
+  return { appointments, windows, error: null };
+}
+
+/** Is the other doctor in, and without a booking, at this appointment's date and time? */
+export async function otherDoctorStatus(a: SlotRef, windows: DatedWindow[], db: Db = admin()) {
+  const other = otherDoctor(a.doctor);
+  if (!other) return { other: null, free: false, error: null };
+  if (isAffected({ ...a, doctor: other }, windows)) return { other, free: false, error: null };
+  const { clash, error } = await findSlotClash(other, a.appointment_date, a.appointment_time, db);
+  return { other, free: !clash && !error, error };
+}
+
+export type MoveResult = { ok: true; doctor: string } | { ok: false; message: string };
+
+/**
+ * Staff action on a "Needs attention" row: same date and time, other doctor, only when that doctor is free.
+ * `writer` performs the update (the signed-in staff client, so the status log records who did it).
+ * Sends nothing to the patient or to staff.
+ */
+export async function moveToOtherDoctor(
+  id: string,
+  opts: { db?: Db; writer?: Pick<Db, "from">; now?: number } = {},
+): Promise<MoveResult> {
+  const db = opts.db ?? admin();
+  const fail = (message: string) => ({ ok: false as const, message });
+  const { data: appt, error } = await db
+    .from("appointments")
+    .select("id, doctor, appointment_date, appointment_time")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!appt) return fail("Appointment not found.");
+
+  const found = await findAffectedUpcoming({
+    date: appt.appointment_date,
+    db,
+    ...(opts.now === undefined ? {} : { now: opts.now }),
+  });
+  if (found.error) throw new Error(found.error.message);
+  if (!found.appointments.some((a) => a.id === id)) return fail("This appointment no longer needs attention.");
+
+  const status = await otherDoctorStatus(appt, found.windows, db);
+  if (status.error) throw new Error(status.error.message);
+  if (!status.other) return fail("There is no other doctor to move this appointment to.");
+  const busy = fail(`${status.other} is not free at that time.`);
+  if (!status.free) return busy;
+
+  const { data: moved, error: moveError } = await (opts.writer ?? db)
+    .from("appointments")
+    .update({ doctor: status.other, change_source: "staff" })
+    .eq("id", id)
+    .eq("doctor", appt.doctor)
+    .eq("appointment_date", appt.appointment_date)
+    .eq("appointment_time", appt.appointment_time)
+    .in("status", ["pending", "confirmed"])
+    .is("archived_at", null)
+    .select("id");
+  if (moveError) {
+    if (moveError.code === "23505" || moveError.message.includes("uq_appointments_active_slot")) return busy;
+    throw new Error(moveError.message);
+  }
+  if (!moved || moved.length === 0) return fail("This appointment was changed just now. Please refresh and try again.");
+  return { ok: true, doctor: status.other };
 }

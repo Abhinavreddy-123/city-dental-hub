@@ -23,6 +23,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiPublicWaAffectedAppointmentsRouteImport } from './routes/api/public/wa/affected-appointments'
 import { Route as ApiPublicWaAvailabilityRouteImport } from './routes/api/public/wa/availability'
 import { Route as ApiPublicWaBookRouteImport } from './routes/api/public/wa/book'
 import { Route as ApiPublicWaBookAppointmentRouteImport } from './routes/api/public/wa/book-appointment'
@@ -112,6 +113,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicWaAffectedAppointmentsRoute =
+  ApiPublicWaAffectedAppointmentsRouteImport.update({
+    id: '/api/public/wa/affected-appointments',
+    path: '/api/public/wa/affected-appointments',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWaAvailabilityRoute = ApiPublicWaAvailabilityRouteImport.update({
   id: '/api/public/wa/availability',
   path: '/api/public/wa/availability',
@@ -232,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/public/wa/affected-appointments': typeof ApiPublicWaAffectedAppointmentsRoute
   '/api/public/wa/availability': typeof ApiPublicWaAvailabilityRoute
   '/api/public/wa/book': typeof ApiPublicWaBookRoute
   '/api/public/wa/book-appointment': typeof ApiPublicWaBookAppointmentRoute
@@ -266,6 +274,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/public/wa/affected-appointments': typeof ApiPublicWaAffectedAppointmentsRoute
   '/api/public/wa/availability': typeof ApiPublicWaAvailabilityRoute
   '/api/public/wa/book': typeof ApiPublicWaBookRoute
   '/api/public/wa/book-appointment': typeof ApiPublicWaBookAppointmentRoute
@@ -302,6 +311,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/api/public/wa/affected-appointments': typeof ApiPublicWaAffectedAppointmentsRoute
   '/api/public/wa/availability': typeof ApiPublicWaAvailabilityRoute
   '/api/public/wa/book': typeof ApiPublicWaBookRoute
   '/api/public/wa/book-appointment': typeof ApiPublicWaBookAppointmentRoute
@@ -338,6 +348,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/admin'
+    | '/api/public/wa/affected-appointments'
     | '/api/public/wa/availability'
     | '/api/public/wa/book'
     | '/api/public/wa/book-appointment'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/admin'
+    | '/api/public/wa/affected-appointments'
     | '/api/public/wa/availability'
     | '/api/public/wa/book'
     | '/api/public/wa/book-appointment'
@@ -407,6 +419,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/_authenticated/admin'
+    | '/api/public/wa/affected-appointments'
     | '/api/public/wa/availability'
     | '/api/public/wa/book'
     | '/api/public/wa/book-appointment'
@@ -442,6 +455,7 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicWaAffectedAppointmentsRoute: typeof ApiPublicWaAffectedAppointmentsRoute
   ApiPublicWaAvailabilityRoute: typeof ApiPublicWaAvailabilityRoute
   ApiPublicWaBookRoute: typeof ApiPublicWaBookRoute
   ApiPublicWaBookAppointmentRoute: typeof ApiPublicWaBookAppointmentRoute
@@ -562,6 +576,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/wa/affected-appointments': {
+      id: '/api/public/wa/affected-appointments'
+      path: '/api/public/wa/affected-appointments'
+      fullPath: '/api/public/wa/affected-appointments'
+      preLoaderRoute: typeof ApiPublicWaAffectedAppointmentsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/wa/availability': {
       id: '/api/public/wa/availability'
@@ -724,6 +745,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  ApiPublicWaAffectedAppointmentsRoute: ApiPublicWaAffectedAppointmentsRoute,
   ApiPublicWaAvailabilityRoute: ApiPublicWaAvailabilityRoute,
   ApiPublicWaBookRoute: ApiPublicWaBookRoute,
   ApiPublicWaBookAppointmentRoute: ApiPublicWaBookAppointmentRoute,

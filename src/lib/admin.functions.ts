@@ -250,3 +250,34 @@ export const updateDoctorWhatsapp = createServerFn({ method: "POST" })
     });
     return { ok: true as const, whatsapp_number: number };
   });
+
+/** "Needs attention": upcoming appointments inside their doctor's time off, and whether the other doctor is free then. */
+export const getNeedsAttention = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await ensureAdmin(context);
+    const { findAffectedUpcoming, otherDoctorStatus } = await import("./doctor-availability.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const found = await findAffectedUpcoming({ db: supabaseAdmin });
+    if (found.error) throw new Error(found.error.message);
+    const items = await Promise.all(
+      found.appointments.map(async (a) => {
+        const status = await otherDoctorStatus(a, found.windows, supabaseAdmin);
+        if (status.error) throw new Error(status.error.message);
+        return { id: a.id, other_doctor: status.other, other_doctor_free: status.free };
+      }),
+    );
+    return { items };
+  });
+
+/** Staff-only: move an affected appointment to the other doctor at the same date and time. No messages are sent. */
+export const moveAppointmentToOtherDoctor = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await ensureAdmin(context);
+    const { moveToOtherDoctor } = await import("./doctor-availability.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Checks read with the service role; the update runs as the signed-in staff member.
+    return moveToOtherDoctor(data.id, { db: supabaseAdmin, writer: context.supabase });
+  });

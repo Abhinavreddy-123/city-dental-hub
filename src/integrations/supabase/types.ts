@@ -65,7 +65,9 @@ export type Database = {
           changed_at: string
           changed_by: string
           id: string
+          new_doctor: string | null
           new_status: string
+          old_doctor: string | null
           old_status: string | null
           via: string
         }
@@ -75,7 +77,9 @@ export type Database = {
           changed_at?: string
           changed_by: string
           id?: string
+          new_doctor?: string | null
           new_status: string
+          old_doctor?: string | null
           old_status?: string | null
           via: string
         }
@@ -84,7 +88,9 @@ export type Database = {
           changed_at?: string
           changed_by?: string
           id?: string
+          new_doctor?: string | null
           new_status?: string
+          old_doctor?: string | null
           old_status?: string | null
           via?: string
         }
@@ -472,6 +478,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      appointment_doctor_is_out: {
+        Args: { p_date: string; p_doctor: string; p_time: string }
+        Returns: boolean
+      }
       appointment_is_due_for_1h_reminder: {
         Args: {
           p_claimed_at: string

@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { createBooking, toPublicBookingResult } from "../src/lib/booking.server";
 import {
-  blockedSlots, clockToMinutes, DOCTOR_UNAVAILABLE_MESSAGE, statusFromWindows, validateAvailabilityDate, windowBlocksSlot,
+  blockedSlots, clockToMinutes, DOCTOR_UNAVAILABLE_MESSAGE, findAffectedUpcoming, moveToOtherDoctor, otherDoctorStatus,
+  statusFromWindows, validateAvailabilityDate, windowBlocksSlot,
 } from "../src/lib/doctor-availability.server";
 import { DOCTORS } from "../src/lib/site";
 
@@ -11,6 +12,7 @@ function fakeDb(tables: Record<string, Row[]>) {
   class Query {
     private filters: ((r: Row) => boolean)[] = [];
     private payload: Row | null = null;
+    private patch: Row | null = null;
     private head = false;
     constructor(private table: string) {}
     private rows() { return (tables[this.table] ??= []); }
@@ -23,9 +25,11 @@ function fakeDb(tables: Record<string, Row[]>) {
     order() { return this; }
     limit() { return this; }
     insert(p: Row) { this.payload = p; return this; }
+    update(p: Row) { this.patch = p; return this; }
     private match() { return this.rows().filter((r) => this.filters.every((f) => f(r))); }
     then(resolve: (v: unknown) => unknown) {
       const data = this.match();
+      if (this.patch) for (const row of data) Object.assign(row, this.patch);
       return Promise.resolve(this.head ? { count: data.length, error: null } : { data, error: null }).then(resolve);
     }
     async maybeSingle() { return { data: this.match()[0] ?? null, error: null }; }
@@ -110,4 +114,84 @@ test("staff are warned first and can book anyway; the booking keeps source admin
   // The website can never use the override.
   const web = await createBooking({ ...input(), allowUnavailable: true } as never, { source: "website", now: NOW, db: fakeDb(tables) });
   expect(web).toMatchObject({ ok: false, reason: "doctor_unavailable" });
+});
+
+// ---- Needs attention (computed, never stored) ----
+const appt = (id: string, over: Row = {}): Row => ({
+  id, name: `Patient ${id}`, phone: "9000000001", phone_e164: "+919000000001", doctor: reddy,
+  appointment_date: DATE, appointment_time: "12:00 PM", status: "confirmed", archived_at: null, ...over,
+});
+const partial = (doctor: string) => off(doctor, { all_day: false, start_time: "12:15:00", end_time: "12:45:00" });
+const ids = async (tables: Record<string, Row[]>, date?: string) =>
+  (await findAffectedUpcoming({ now: NOW, db: fakeDb(tables), ...(date ? { date } : {}) })).appointments.map((a) => a.id);
+
+test("affected = upcoming, active appointment whose slot overlaps a window of ITS doctor, sorted by time", async () => {
+  const tables = {
+    doctor_unavailability: [partial(reddy)],
+    appointments: [
+      appt("late", { appointment_time: "12:30 PM" }),
+      appt("early"),
+      appt("outside", { appointment_time: "01:00 PM" }),
+      appt("other-doctor", { doctor: kota }),
+      appt("other-day", { appointment_date: "2026-12-16" }),
+      appt("cancelled", { status: "cancelled" }),
+      appt("completed", { status: "completed" }),
+      appt("no-show", { status: "no_show" }),
+      appt("archived", { archived_at: "2026-12-01T00:00:00Z" }),
+    ],
+  };
+  expect(await ids(tables)).toEqual(["early", "late"]);
+  expect(await ids(tables, DATE)).toEqual(["early", "late"]);
+  expect(await ids(tables, "2026-12-16")).toEqual([]);
+});
+
+test("it clears by itself when the window goes, or the appointment is cancelled, archived or rescheduled", async () => {
+  const tables = { doctor_unavailability: [partial(reddy)], appointments: [appt("a")] };
+  expect(await ids(tables)).toEqual(["a"]);
+  for (const change of [{ status: "cancelled" }, { archived_at: "2026-12-14T00:00:00Z" }, { appointment_time: "06:00 PM" }]) {
+    const changed = { ...tables, appointments: [appt("a", change)] };
+    expect(await ids(changed)).toEqual([]);
+  }
+  expect(await ids({ ...tables, doctor_unavailability: [] })).toEqual([]);
+});
+
+test("an appointment that has already started today is not upcoming", async () => {
+  const today = "2026-12-14"; // NOW is 11:30 AM IST
+  const tables = {
+    doctor_unavailability: [off(reddy, { date: today })],
+    appointments: [appt("started", { appointment_date: today, appointment_time: "11:00 AM" }), appt("later", { appointment_date: today, appointment_time: "06:00 PM" })],
+  };
+  expect(await ids(tables, today)).toEqual(["later"]);
+});
+
+test("the other doctor is free only when in and unbooked at that time", async () => {
+  const windows = [{ doctor: reddy, date: DATE, all_day: true, start_time: null, end_time: null }];
+  const slot = { doctor: reddy, appointment_date: DATE, appointment_time: "12:00 PM" };
+  expect(await otherDoctorStatus(slot, windows, fakeDb({ appointments: [] }))).toMatchObject({ other: kota, free: true });
+  const booked = { appointments: [appt("k", { doctor: kota })] };
+  expect(await otherDoctorStatus(slot, windows, fakeDb(booked))).toMatchObject({ other: kota, free: false });
+  const bothOut = [...windows, { ...windows[0]!, doctor: kota }];
+  expect(await otherDoctorStatus(slot, bothOut, fakeDb({ appointments: [] }))).toMatchObject({ other: kota, free: false });
+});
+
+test("Move to other doctor: keeps date and time, marks the change as staff, and is refused unless the other doctor is free", async () => {
+  const tables = { doctor_unavailability: [partial(reddy)], appointments: [appt("a")] };
+  expect(await moveToOtherDoctor("a", { db: fakeDb(tables), now: NOW })).toEqual({ ok: true, doctor: kota });
+  expect(tables.appointments[0]).toMatchObject({ doctor: kota, change_source: "staff", appointment_date: DATE, appointment_time: "12:00 PM", status: "confirmed" });
+  // Now with Dr. Kota it is no longer affected, so a second move is refused.
+  expect(await moveToOtherDoctor("a", { db: fakeDb(tables), now: NOW })).toMatchObject({ ok: false });
+
+  const busy = { doctor_unavailability: [partial(reddy)], appointments: [appt("a"), appt("k", { doctor: kota })] };
+  expect(await moveToOtherDoctor("a", { db: fakeDb(busy), now: NOW })).toMatchObject({ ok: false, message: `${kota} is not free at that time.` });
+  expect(busy.appointments[0]).toMatchObject({ doctor: reddy });
+
+  const bothOut = { doctor_unavailability: [partial(reddy), off(kota)], appointments: [appt("a")] };
+  expect(await moveToOtherDoctor("a", { db: fakeDb(bothOut), now: NOW })).toMatchObject({ ok: false });
+  const notAffected = { doctor_unavailability: [], appointments: [appt("a")] };
+  expect(await moveToOtherDoctor("a", { db: fakeDb(notAffected), now: NOW })).toMatchObject({ ok: false });
+  expect(notAffected.appointments[0]).toMatchObject({ doctor: reddy });
+});
+
+test("a doctor's time off can be set for today (a working day)", () => {
+  expect(validateAvailabilityDate("2026-12-14", NOW)).toBeNull();
 });

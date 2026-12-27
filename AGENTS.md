@@ -24,3 +24,4 @@
 
 - Admin "Delete" on an appointment sets `archived_at` (never a row delete); every appointment read that drives slots, lookups, reminders, follow-ups or the digest must filter `archived_at IS NULL`.
 - Doctor time off lives in `doctor_unavailability` (service-role only); every booking path checks it through `src/lib/doctor-availability.server.ts` (`windowBlocksSlot`: any overlap blocks the slot), and `internal_note` is never returned to patients or the bot.
+- "Needs attention" is computed, never stored: `findAffectedUpcoming` (JS) and `appointment_doctor_is_out` (SQL, used by `claim_due_1h_reminders`) must keep the same overlap rule as `windowBlocksSlot`; doctor changes are logged by the status-log trigger (`old_doctor`/`new_doctor`).

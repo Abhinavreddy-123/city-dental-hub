@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { LogOut, ShieldAlert, Users, MessageSquare, Star, Trash2, CheckCircle2, XCircle, Search, Download, ArchiveRestore } from "lucide-react";
+import { LogOut, ShieldAlert, Users, MessageSquare, Star, Trash2, CheckCircle2, XCircle, Search, Download, ArchiveRestore, AlertTriangle, ArrowRightLeft } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Section } from "@/components/ui/section";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,6 +29,8 @@ import {
   approveReview,
   deleteReview,
   undoAppointmentOutcome,
+  getNeedsAttention,
+  moveAppointmentToOtherDoctor,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -79,6 +81,18 @@ function Admin() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
   const [showArchived, setShowArchived] = useState(false);
+  const [onlyAttention, setOnlyAttention] = useState(false);
+
+  const loadAttention = useServerFn(getNeedsAttention);
+  const attention = useQuery({
+    queryKey: ["needs-attention"],
+    queryFn: () => loadAttention(),
+    enabled: !!adminCheck.data?.isAdmin,
+  });
+  const attentionById = useMemo(
+    () => new Map((attention.data?.items ?? []).map((item) => [item.id, item])),
+    [attention.data],
+  );
 
   const updStatus = useServerFn(updateAppointmentStatus);
   const delAppt = useServerFn(deleteAppointment);
@@ -87,7 +101,16 @@ function Admin() {
   const apprReview = useServerFn(approveReview);
   const delReview = useServerFn(deleteReview);
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["admin-overview"] });
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: ["needs-attention"] });
+    return qc.invalidateQueries({ queryKey: ["admin-overview"] });
+  };
+  const moveAppt = useServerFn(moveAppointmentToOtherDoctor);
+  const mMove = useMutation({
+    mutationFn: (v: { id: string }) => moveAppt({ data: v }),
+    onSuccess: (r) => { invalidate(); if (r.ok) toast.success(`Moved to ${r.doctor}`); else toast.error(r.message); },
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong"),
+  });
 
   const mUpdStatus = useMutation({ mutationFn: (v: any) => updStatus({ data: v }), onSuccess: () => { invalidate(); toast.success("Updated"); }, onError: (e: any) => toast.error(e.message) });
   const undoOutcome = useServerFn(undoAppointmentOutcome);
@@ -111,11 +134,12 @@ function Admin() {
   const reviews = data.data?.reviews ?? [];
 
   const filteredAppts = useMemo(() => (showArchived ? allAppts.filter((a: any) => a.archived_at) : appts).filter((a: any) => {
+    if (onlyAttention && !attentionById.has(a.id)) return false;
     if (status !== "all" && a.status !== status) return false;
     if (!q) return true;
     const s = q.toLowerCase();
     return [a.name, a.phone, a.service, a.doctor].some((x: any) => x?.toLowerCase().includes(s));
-  }), [allAppts, appts, showArchived, q, status]);
+  }), [allAppts, appts, showArchived, onlyAttention, attentionById, q, status]);
 
   const filteredContacts = useMemo(() => contacts.filter((c: any) => {
     if (!q) return true;
@@ -213,8 +237,15 @@ function Admin() {
                     <SelectItem value="cancelled">Cancelled</SelectItem>
                   </SelectContent>
                 </Select>
+                <Button
+                  variant={onlyAttention ? "destructive" : "outline"}
+                  aria-pressed={onlyAttention}
+                  onClick={() => { setOnlyAttention((v) => !v); setShowArchived(false); }}
+                >
+                  <AlertTriangle className="h-4 w-4" /> Needs attention ({attentionById.size})
+                </Button>
                 <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label="Show archived" />
+                  <Switch checked={showArchived} onCheckedChange={(v) => { setShowArchived(v); if (v) setOnlyAttention(false); }} aria-label="Show archived" />
                   Show archived{archivedCount > 0 ? ` (${archivedCount})` : ""}
                 </label>
                 <Button variant="outline" onClick={() => download("appointments.csv", toCsv(filteredAppts))}>
@@ -228,12 +259,35 @@ function Admin() {
                     <tr><th className="p-2">Patient</th><th className="p-2">Service</th><th className="p-2">Doctor</th><th className="p-2">Date & time</th><th className="p-2">Status</th><th className="p-2">Actions</th></tr>
                   </thead>
                   <tbody>
-                    {filteredAppts.map((a: any) => (
+                    {filteredAppts.map((a: any) => {
+                      const flag = a.archived_at ? undefined : attentionById.get(a.id);
+                      return (
                       <tr key={a.id} className="border-t border-border/60 align-top">
                         <td className="p-2">
                           <p className="font-medium">{a.name}</p>
                           <a href={`tel:${a.phone}`} className="text-xs text-primary">{a.phone}</a>
                           {a.notes && <p className="mt-1 text-xs text-muted-foreground">{a.notes}</p>}
+                          {flag && (
+                            <div className="mt-2 space-y-1">
+                              <Badge variant="destructive">Needs attention</Badge>
+                              <p className="text-xs text-muted-foreground">
+                                {a.doctor} is not available at this time.{" "}
+                                {flag.other_doctor
+                                  ? `${flag.other_doctor} is ${flag.other_doctor_free ? "free" : "not free"} at this time.`
+                                  : "There is no other doctor to move to."}
+                              </p>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={!flag.other_doctor_free || mMove.isPending}
+                                onClick={() => {
+                                  if (confirm(`Move this appointment to ${flag.other_doctor}, same date and time? No message is sent to the patient.`)) mMove.mutate({ id: a.id });
+                                }}
+                              >
+                                <ArrowRightLeft className="h-4 w-4" /> Move to other doctor
+                              </Button>
+                            </div>
+                          )}
                         </td>
                         <td className="p-2">{a.service}</td>
                         <td className="p-2">{a.doctor}</td>
@@ -281,7 +335,8 @@ function Admin() {
                         </>
                         )}
                       </tr>
-                    ))}
+                      );
+                    })}
                     {filteredAppts.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">No appointments.</td></tr>}
                   </tbody>
                 </table>

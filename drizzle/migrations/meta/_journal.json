@@ -92,6 +92,13 @@
       "when": 1798363168959,
       "tag": "0012_add_doctor_availability",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798372816608,
+      "tag": "0013_needs_attention_reminders_and_doctor_log",
+      "breakpoints": true
     }
   ]
 }
