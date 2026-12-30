@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { MapPin, Phone, Clock, Bus, Car, Bike } from "lucide-react";
+import { MapPin, Phone, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { WhatsAppIcon } from "@/components/layout/WhatsAppButton";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact City Dental Clinic · Hanamkonda, Warangal" },
-      { name: "description", content: "Get in touch with City Dental Clinic in Hanamkonda. Address, phone numbers, working hours and directions." },
+      { name: "description", content: "Get in touch with City Dental Clinic in Hanamkonda. Address, phone numbers, and working hours." },
       { property: "og:title", content: "Contact City Dental Clinic" },
       { property: "og:description", content: "Reach us in Hanamkonda Chowrastha or call +91 98491 87844." },
       { property: "og:type", content: "website" },
@@ -95,7 +95,7 @@ function Contact() {
       </Section>
 
       <Section className="bg-surface-tint">
-        <div className="grid gap-8 lg:grid-cols-2">
+        <div className="mx-auto max-w-2xl">
           <Card className="border-border/60"><CardContent className="p-8">
             <SectionHeader eyebrow="Message us" title="Send a message" align="left" />
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); mut.mutate(); }}>
@@ -125,24 +125,6 @@ function Contact() {
               </Button>
             </div>
           </CardContent></Card>
-          <div>
-            <SectionHeader eyebrow="Getting here" title="Directions" align="left" />
-            <div className="space-y-4">
-              {[
-                { icon: Bus, title: "By bus", desc: "Get down at Hanamkonda Chowrastha bus stop. The clinic is a 2-minute walk near Vijay Talkies Road." },
-                { icon: Car, title: "By auto or cab", desc: "Ask for 'KR & MS Reddy Complex, Hanamkonda Chowrastha'. Every local driver knows the landmark." },
-                { icon: Bike, title: "By car or bike", desc: "Two-wheeler parking is available in front of the clinic. Car parking on adjacent streets." },
-              ].map(({ icon: Icon, title, desc }) => (
-                <Card key={title} className="border-border/60"><CardContent className="flex gap-4 p-5">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-hero-gradient text-white"><Icon className="h-5 w-5" /></div>
-                  <div>
-                    <h4 className="font-semibold">{title}</h4>
-                    <p className="text-sm text-muted-foreground">{desc}</p>
-                  </div>
-                </CardContent></Card>
-              ))}
-            </div>
-          </div>
         </div>
       </Section>
     </SiteLayout>

@@ -197,10 +197,6 @@ export const FAQS = [
     a: "We recommend booking an appointment so we can dedicate the right time to you, but walk-ins are welcome during working hours.",
   },
   {
-    q: "Is root canal treatment painful?",
-    a: "Modern single-visit root canals are virtually painless. We use effective local anaesthesia and gentle techniques so most patients feel nothing more than mild pressure.",
-  },
-  {
     q: "Is the clinic child-friendly?",
     a: "Absolutely. Dr. Srujana specialises in pediatric dentistry and our team is trained to keep children calm, safe and smiling.",
   },
