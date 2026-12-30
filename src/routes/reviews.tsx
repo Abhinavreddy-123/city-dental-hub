@@ -21,9 +21,9 @@ export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
       { title: "Patient Reviews · City Dental Clinic Hanamkonda" },
-      { name: "description", content: "Read what our patients say about City Dental Clinic Hanamkonda. 4.9/5 average rating." },
+      { name: "description", content: "Read what our patients say about City Dental Clinic Hanamkonda." },
       { property: "og:title", content: "Patient Reviews · City Dental Clinic" },
-      { property: "og:description", content: "4.9/5 average rating from our patients." },
+      { property: "og:description", content: "Patient reviews for City Dental Clinic Hanamkonda." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -57,17 +57,9 @@ function Reviews() {
           <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Reviews</span>
           <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Loved by <span className="text-gradient">families across Hanamkonda</span></h1>
         </div>
-        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-3">
-          {[
-            { k: "4.9", v: "Avg rating" },
-            { k: "26+", v: "Years" },
-            { k: "98%", v: "Satisfaction" },
-          ].map((s) => (
-            <div key={s.v} className="rounded-2xl border border-border/60 bg-white/80 p-4 text-center shadow-sm backdrop-blur">
-              <p className="text-2xl font-extrabold text-gradient">{s.k}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{s.v}</p>
-            </div>
-          ))}
+        <div className="mx-auto mt-10 max-w-xs rounded-2xl border border-border/60 bg-white/80 p-4 text-center shadow-sm backdrop-blur">
+          <p className="text-2xl font-extrabold text-gradient">26+</p>
+          <p className="mt-1 text-xs text-muted-foreground">Years</p>
         </div>
       </Section>
 

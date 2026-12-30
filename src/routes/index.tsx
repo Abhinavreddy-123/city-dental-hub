@@ -75,16 +75,9 @@ function Index() {
                 </a>
               </Button>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-4">
-              {[
-                { k: "26+ yrs", v: "Experience" },
-                { k: "4.9/5", v: "Patient rating" },
-              ].map((s) => (
-                <div key={s.v} className="rounded-2xl border border-border/60 bg-white/70 p-4 text-center shadow-sm backdrop-blur">
-                  <dt className="text-2xl font-extrabold text-gradient">{s.k}</dt>
-                  <dd className="mt-1 text-xs font-medium text-muted-foreground">{s.v}</dd>
-                </div>
-              ))}
+            <dl className="mt-10 max-w-xs rounded-2xl border border-border/60 bg-white/70 p-4 text-center shadow-sm backdrop-blur">
+              <dt className="text-2xl font-extrabold text-gradient">26+ yrs</dt>
+              <dd className="mt-1 text-xs font-medium text-muted-foreground">Experience</dd>
             </dl>
           </div>
           <div className="relative">
