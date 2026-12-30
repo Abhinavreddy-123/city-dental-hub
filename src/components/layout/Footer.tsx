@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Instagram, MapPin, Phone, Clock, Sparkles } from "lucide-react";
+import { MapPin, Phone, Clock } from "lucide-react";
+import { ToothIcon } from "./Header";
 import { SITE } from "@/lib/site";
 
 export function Footer() {
@@ -9,12 +10,12 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-2">
             <span
-              className="grid h-10 w-10 place-items-center rounded-xl text-white shadow-md"
-              style={{ background: "var(--gradient-hero)" }}
+              className="grid h-10 w-10 place-items-center rounded-full text-on-brand shadow-sm"
+              style={{ background: "var(--gradient-logo)" }}
             >
-              <Sparkles className="h-5 w-5" />
+              <ToothIcon className="h-5 w-5" />
             </span>
-            <span className="text-base font-bold">{SITE.name}</span>
+            <span className="font-display text-lg font-semibold">{SITE.name}</span>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
             {SITE.tagline}. Trusted family & specialist dental care in Hanamkonda since {SITE.established}.
@@ -23,7 +24,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold">Quick links</h3>
+          <h3 className="font-display text-base font-semibold">Quick links</h3>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/about" className="hover:text-primary">About</Link></li>
             <li><Link to="/services" className="hover:text-primary">Services</Link></li>
@@ -33,7 +34,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold">Reach us</h3>
+          <h3 className="font-display text-base font-semibold">Reach us</h3>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{SITE.address}</span></li>
             <li className="flex gap-2"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><a href={`tel:${SITE.callNow}`} className="hover:text-primary">{SITE.callNowDisplay}</a></li>
@@ -42,7 +43,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold">Help</h3>
+          <h3 className="font-display text-base font-semibold">Help</h3>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/faq" className="hover:text-primary">FAQ</Link></li>
             <li><Link to="/contact" className="hover:text-primary">Contact</Link></li>

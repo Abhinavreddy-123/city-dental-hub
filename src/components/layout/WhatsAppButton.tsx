@@ -50,13 +50,13 @@ export function WhatsAppButton() {
         hidden ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"
       }`}
       style={{
-        background: "#25D366",
+        background: "var(--whatsapp)",
         boxShadow: "var(--shadow-md)",
         height: "56px",
         width: "56px",
       }}
     >
-      <WhatsAppIcon className="h-7 w-7 text-white sm:h-[28px] sm:w-[28px]" />
+      <WhatsAppIcon className="h-7 w-7 text-on-brand sm:h-[28px] sm:w-[28px]" />
       <span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 text-xs font-semibold text-background opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:block">
         Chat with us on WhatsApp
       </span>

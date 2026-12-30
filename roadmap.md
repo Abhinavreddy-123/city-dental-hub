@@ -36,3 +36,7 @@
 - [x] Home hero paragraph reworded; "5000+ Happy patients" stat card removed.
 - [x] Same claim removed from About, Services and Reviews (page copy, headings, stat cards and search-result descriptions).
 - [x] Verified in the browser: home, About, Services and Reviews show no 5000+ claim.
+
+# Friendly local practice redesign
+- [x] Replace the generic blue-green gradient theme with a warm peach, brown and coral design.
+- [x] Rework shared typography, header, footer, buttons and home-page patterns; verify desktop and mobile pages.
