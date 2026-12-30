@@ -15,11 +15,8 @@ import sterilizationImg from "@/assets/gallery/Sterilization area.jpeg";
 
 import xrayImg from "@/assets/gallery/x-ray photo finalized.jpeg";
 
-import smileMakeoverBeforeImg from "@/assets/gallery/smile_before.jpeg";
 
-import smileMakeoverAfterImg from "@/assets/gallery/smile_after.jpeg";
 
-import whiteningImg from "@/assets/gallery/teeth whitening.jpg";
 
 import doctorPatientImg from "@/assets/gallery/doctor- patient interaction.jpeg";
 
@@ -63,9 +60,7 @@ const items = [
 
   { title: "Digital X-ray", tag: "Equipment", image: xrayImg, alt: "Digital dental X-ray and imaging equipment" },
 
-  { title: "Smile makeover", tag: "Before / After", beforeImage: smileMakeoverBeforeImg, afterImage: smileMakeoverAfterImg, alt: "Before and after smile makeover transformation" },
 
-  { title: "Teeth whitening", tag: "Cosmetic", image: whiteningImg, alt: "Professional teeth whitening treatment" },
 
   { title: "Doctor-patient interaction", tag: "Care", image: doctorPatientImg, alt: "Doctor consulting with patient" },
 
@@ -103,70 +98,17 @@ function Gallery() {
 
           {items.map((it, i) => (
 
-            <div key={it.title} className={`group relative aspect-square overflow-hidden rounded-2xl shadow-md ${
+            <div key={it.title} className="group relative aspect-square overflow-hidden rounded-2xl shadow-md bg-muted">
 
-              it.title === "Smile makeover" ? "bg-muted" : "bg-muted"
-
-            }`}>
-
-              {it.title === "Smile makeover" ? (
-
-                <div className="flex h-full flex-col">
-
-                  <img
-
-                    src={it.beforeImage}
-
-                    alt={g.beforeAlt}
-
-                    loading="lazy"
-
-                    width={1024}
-
-                    height={512}
-
-                    className="h-1/2 w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-
-                  />
-
-                  <div className="h-1 w-full bg-white" />
-
-                  <img
-
-                    src={it.afterImage}
-
-                    alt={g.afterAlt}
-
-                    loading="lazy"
-
-                    width={1024}
-
-                    height={512}
-
-                    className="h-1/2 w-full object-cover transition-transform duration-500 group-hover:scale-105"
-
-                  />
-
-                </div>
-
-              ) : it.image ? (
-
+              {it.image ? (
                 <img
-
                   src={it.image}
-
                   alt={g.items[i]?.alt ?? it.alt}
-
                   loading="lazy"
-
                   width={1024}
-
                   height={1024}
-
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-
                 />
-
               ) : null}
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />

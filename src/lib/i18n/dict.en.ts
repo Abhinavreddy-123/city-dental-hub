@@ -140,13 +140,9 @@ export const en = {
       { title: "Treatment room", tag: "Clinic", alt: "Dental treatment room with modern equipment" },
       { title: "Sterilisation area", tag: "Safety", alt: "Sterile dental instrument processing area" },
       { title: "Digital X-ray", tag: "Equipment", alt: "Digital dental X-ray and imaging equipment" },
-      { title: "Smile makeover", tag: "Before / After", alt: "Before and after smile makeover transformation" },
-      { title: "Teeth whitening", tag: "Cosmetic", alt: "Professional teeth whitening treatment" },
       { title: "Doctor-patient interaction", tag: "Care", alt: "Doctor consulting with patient" },
       { title: "Our team", tag: "People", alt: "City Dental Clinic dental team" },
     ],
-    beforeAlt: "Before smile makeover",
-    afterAlt: "After smile makeover",
     visit: "Visit us in person to see the clinic — Hanamkonda Chowrastha, Warangal.",
   },
   faq: {
