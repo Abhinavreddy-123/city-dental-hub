@@ -57,10 +57,6 @@ function Reviews() {
           <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Reviews</span>
           <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Loved by <span className="text-gradient">families across Hanamkonda</span></h1>
         </div>
-        <div className="mx-auto mt-10 max-w-xs rounded-2xl border border-border/60 bg-white/80 p-4 text-center shadow-sm backdrop-blur">
-          <p className="text-2xl font-extrabold text-gradient">26+</p>
-          <p className="mt-1 text-xs text-muted-foreground">Years</p>
-        </div>
       </Section>
 
       <Section>
