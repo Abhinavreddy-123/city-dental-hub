@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { submitContact } from "@/lib/submissions.functions";
 import { SITE } from "@/lib/site";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -32,25 +33,27 @@ export const Route = createFileRoute("/contact")({
 function Contact() {
   const submit = useServerFn(submitContact);
   const [form, setForm] = useState({ name: "", phone: "", subject: "", message: "", website: "" });
+  const { t, serverMessage } = useLanguage();
+  const c = t.contact;
   const mut = useMutation({
     mutationFn: async () => submit({ data: form }),
     onSuccess: (result) => {
       if (!result.ok) {
-        toast.error(result.message);
+        toast.error(serverMessage(result.message));
         return;
       }
-      toast.success("Message sent. We'll call you back soon.");
+      toast.success(c.sent);
       setForm({ name: "", phone: "", subject: "", message: "", website: "" });
     },
-    onError: (e: any) => toast.error(e?.message ?? "Something went wrong"),
+    onError: (e: any) => toast.error(e?.message ?? t.common.somethingWrong),
   });
 
   return (
     <SiteLayout>
       <Section className="bg-soft-gradient !py-16">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Contact</span>
-          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">We're here to <span className="text-gradient">help</span></h1>
+          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">{c.badge}</span>
+          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">{c.title.pre}<span className="text-gradient">{c.title.accent}</span>{c.title.post}</h1>
         </div>
       </Section>
 
@@ -58,24 +61,24 @@ function Contact() {
         <div className="grid gap-4 md:grid-cols-3">
           <Card className="border-border/60"><CardContent className="p-6">
             <MapPin className="h-6 w-6 text-primary" />
-            <h3 className="mt-3 font-semibold">Address</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{SITE.address}</p>
+            <h3 className="mt-3 font-semibold">{c.address}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{t.footer.address}</p>
           </CardContent></Card>
           <Card className="border-border/60"><CardContent className="p-6">
             <Phone className="h-6 w-6 text-primary" />
-            <h3 className="mt-3 font-semibold">Phone</h3>
+            <h3 className="mt-3 font-semibold">{c.phone}</h3>
             <ul className="mt-1 space-y-1 text-sm">
-              {SITE.phones.map((p) => (
-                <li key={p.value}><span className="text-muted-foreground">{p.label}:</span> <a className="font-medium text-primary" href={`tel:${p.value}`}>{p.display}</a></li>
+              {SITE.phones.map((p, i) => (
+                <li key={p.label}><span className="text-muted-foreground">{c.phoneLabels[i] ?? p.label}:</span> <a className="font-medium text-primary" href={`tel:${p.value}`}>{p.display}</a></li>
               ))}
             </ul>
           </CardContent></Card>
           <Card className="border-border/60"><CardContent className="p-6">
             <Clock className="h-6 w-6 text-primary" />
-            <h3 className="mt-3 font-semibold">Hours</h3>
+            <h3 className="mt-3 font-semibold">{c.hours}</h3>
             <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
-              <li>Mon – Sat · 11 AM – 2 PM, 5:30 PM – 9 PM</li>
-              <li>Sunday · <span className="font-semibold text-destructive">Closed</span></li>
+              <li>{t.common.monSat} · {t.common.hoursValue}</li>
+              <li>{t.common.sunday} · <span className="font-semibold text-destructive">{t.common.closed}</span></li>
             </ul>
           </CardContent></Card>
         </div>
@@ -85,7 +88,7 @@ function Contact() {
         <div className="overflow-hidden rounded-2xl border border-border/60 shadow-md">
           <iframe
             src={SITE.mapEmbed}
-            title="City Dental Clinic Location"
+            title={c.mapTitle}
             className="h-[380px] w-full"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -96,10 +99,10 @@ function Contact() {
       <Section className="bg-surface-tint">
         <div className="mx-auto max-w-2xl">
           <Card className="border-border/60"><CardContent className="p-8">
-            <SectionHeader eyebrow="Message us" title="Send a message" align="left" />
+            <SectionHeader eyebrow={c.formEyebrow} title={c.formTitle} align="left" />
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); mut.mutate(); }}>
-              <div><Label>Name</Label><Input required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-              <div><Label>Phone</Label><Input required type="tel" pattern="[0-9+\s-]{7,}" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+              <div><Label>{c.name}</Label><Input required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>{c.phone}</Label><Input required type="tel" pattern="[0-9+\s-]{7,}" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
               {/* Honeypot: hidden from people, filled only by bots. */}
               <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
                 <label>
@@ -107,19 +110,19 @@ function Contact() {
                   <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
                 </label>
               </div>
-              <div className="sm:col-span-2"><Label>Subject</Label><Input required value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
-              <div className="sm:col-span-2"><Label>Message</Label><Textarea required minLength={5} rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>{c.subject}</Label><Input required value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>{c.message}</Label><Textarea required minLength={5} rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></div>
               <div className="sm:col-span-2">
                 <Button type="submit" variant="hero" size="lg" className="w-full" disabled={mut.isPending} data-floating-hide>
-                  {mut.isPending ? "Sending…" : "Send message"}
+                  {mut.isPending ? c.sending : c.send}
                 </Button>
               </div>
             </form>
             <div className="mt-6 border-t border-border/60 pt-5">
-              <p className="text-sm text-muted-foreground">Prefer to chat? Message us directly.</p>
+              <p className="text-sm text-muted-foreground">{c.preferChat}</p>
               <Button asChild variant="outline" className="mt-3 border-[#25D366]/50 text-[#128C7E] hover:bg-[#25D366]/10">
-                <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" aria-label="Book on WhatsApp">
-                  <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> Book on WhatsApp
+                <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" aria-label={t.common.bookWhatsApp}>
+                  <WhatsAppIcon className="h-4 w-4 text-[#25D366]" /> {t.common.bookWhatsApp}
                 </a>
               </Button>
             </div>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SITE, SERVICES, DOCTORS } from "@/lib/site";
 import { getApprovedReviews } from "@/lib/submissions.functions";
+import { fill, useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const reviewsQO = () =>
   queryOptions({ queryKey: ["approved-reviews"], queryFn: () => getApprovedReviews() });
@@ -30,16 +31,13 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const HIGHLIGHTS = [
-  { icon: ShieldCheck, title: "Safe & Sterile", desc: "Hospital-grade sterilisation on every instrument." },
-  { icon: Award, title: "Expert Doctors", desc: "26+ years of specialist experience." },
-  { icon: HeartHandshake, title: "Family Friendly", desc: "Warm, gentle care for every age." },
-  { icon: Users, title: "Patient First", desc: "Transparent plans, honest advice, always." },
-];
+const HIGHLIGHT_ICONS = [ShieldCheck, Award, HeartHandshake, Users];
 
 function Index() {
   const { data: reviews } = useSuspenseQuery(reviewsQO());
   const featured = reviews.slice(0, 3);
+  const { t } = useLanguage();
+  const h = t.home;
 
   return (
     <SiteLayout>
@@ -47,33 +45,33 @@ function Index() {
       <section className="border-b border-border/70 bg-surface-tint">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-primary">Hanamkonda · Family dental care since 2000</p>
+            <p className="text-sm font-semibold text-primary">{h.eyebrow}</p>
             <h1 className="mt-5 font-display text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
-              Healthy Smiles,
+              {h.titleLine1}
               <br />
-              <span className="text-primary">Happy Lives.</span>
+              <span className="text-primary">{h.titleLine2}</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              City Dental Clinic in Hanamkonda has been caring for patients since 2000, with root canal treatment, pediatric dental care and cosmetic dentistry, all under one roof.
+              {h.intro}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="xl" data-floating-hide>
-                <Link to="/book">Book Appointment <ArrowRight className="h-4 w-4" /></Link>
+                <Link to="/book">{t.common.book} <ArrowRight className="h-4 w-4" /></Link>
               </Button>
               <Button asChild variant="outline" size="xl">
                 <a href={`tel:${SITE.callNow}`}><Phone className="h-4 w-4" /> {SITE.callNowDisplay}</a>
               </Button>
               <Button asChild variant="outline" size="xl" className="border-whatsapp/40 text-whatsapp-strong hover:bg-whatsapp/10">
-                <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" aria-label="Book on WhatsApp">
-                  <WhatsAppIcon className="h-4 w-4 text-whatsapp-strong" /> Book on WhatsApp
+                <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" aria-label={t.common.bookWhatsApp}>
+                  <WhatsAppIcon className="h-4 w-4 text-whatsapp-strong" /> {t.common.bookWhatsApp}
                 </a>
               </Button>
             </div>
             <dl className="mt-9 flex items-center gap-4 border-t border-border pt-5">
               <dt className="font-display text-4xl font-semibold text-primary">26+</dt>
               <dd className="text-sm text-muted-foreground">
-                years of experience
-                <span className="mt-1 block text-xs">Mon–Sat 11AM–2PM, 5:30PM–9PM · Sunday closed</span>
+                {h.yearsLabel}
+                <span className="mt-1 block text-xs">{h.hoursLine}</span>
               </dd>
             </dl>
           </div>
@@ -82,14 +80,14 @@ function Index() {
               <div className="absolute -bottom-4 -right-4 h-full w-full rounded-[10rem_10rem_2rem_2rem] border border-primary/30" aria-hidden="true" />
               <img
                 src={heroImg}
-                alt="Friendly dentist with patient at City Dental Clinic Hanamkonda"
+                alt={h.heroAlt}
                 width={1024}
                 height={1024}
                 className="relative aspect-[4/5] w-full rounded-[10rem_10rem_2rem_2rem] object-cover shadow-[var(--shadow-lg)]"
               />
             </div>
             <p className="mt-7 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <ShieldCheck className="h-4 w-4 text-primary" /> 100% sterile · Autoclaved every visit
+              <ShieldCheck className="h-4 w-4 text-primary" /> {h.sterile}
             </p>
           </div>
         </div>
@@ -98,25 +96,30 @@ function Index() {
       {/* HIGHLIGHTS */}
       <Section className="!py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {HIGHLIGHTS.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="border-l-2 border-secondary pl-5">
-              <Icon className="h-5 w-5 text-primary" />
-              <h3 className="mt-3 font-semibold">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{desc}</p>
-            </div>
-          ))}
+          {h.highlights.map(({ title, desc }, i) => {
+            const Icon = HIGHLIGHT_ICONS[i] ?? ShieldCheck;
+            return (
+              <div key={title} className="border-l-2 border-secondary pl-5">
+                <Icon className="h-5 w-5 text-primary" />
+                <h3 className="mt-3 font-semibold">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{desc}</p>
+              </div>
+            );
+          })}
         </div>
       </Section>
 
       {/* DOCTORS */}
       <Section className="bg-surface-tint">
-        <SectionHeader align="left" eyebrow="Meet Our Doctors" title="Specialists you can trust" description="Both our doctors are members of the Indian Dental Association and are known for their gentle chair-side manner." />
+        <SectionHeader align="left" eyebrow={h.doctorsEyebrow} title={h.doctorsTitle} description={h.doctorsDesc} />
         <div className="grid gap-10 md:grid-cols-2">
-          {DOCTORS.map((doc) => (
-            <article key={doc.slug} className="border-t-2 border-primary/40 pt-6">
+          {DOCTORS.map((base) => {
+            const doc = t.doctors[base.slug] ?? base;
+            return (
+            <article key={base.slug} className="border-t-2 border-primary/40 pt-6">
               <div className="flex items-center gap-4">
                 <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary font-display text-lg font-semibold text-secondary-foreground">
-                  {doc.name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
+                  {base.name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
                 </div>
                 <div>
                   <h3 className="font-display text-2xl font-semibold">{doc.name}</h3>
@@ -126,36 +129,40 @@ function Index() {
               <p className="mt-5 leading-relaxed text-muted-foreground">{doc.bio}</p>
               <p className="mt-4 text-sm font-semibold text-primary">{doc.focus}</p>
             </article>
-          ))}
+            );
+          })}
         </div>
       </Section>
 
       {/* SERVICES PREVIEW */}
       <Section>
-        <SectionHeader align="left" eyebrow="Our Services" title="Complete dental care under one roof" description="From routine cleaning to full-mouth rehabilitation, we handle everything in-house." />
+        <SectionHeader align="left" eyebrow={h.servicesEyebrow} title={h.servicesTitle} description={h.servicesDesc} />
         <div className="grid gap-x-12 md:grid-cols-2">
-          {SERVICES.slice(0, 8).map((s) => (
-            <article key={s.slug} className="border-t border-border py-5">
+          {SERVICES.slice(0, 8).map((base) => {
+            const s = t.servicesData[base.slug] ?? base;
+            return (
+            <article key={base.slug} className="border-t border-border py-5">
               <h3 className="font-display text-xl font-semibold">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.summary}</p>
             </article>
-          ))}
+            );
+          })}
         </div>
         <div className="mt-8">
           <Button asChild variant="outline" size="lg">
-            <Link to="/services">View all services <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/services">{h.viewAllServices} <ArrowRight className="h-4 w-4" /></Link>
           </Button>
         </div>
       </Section>
 
       {/* TESTIMONIALS */}
       <Section className="bg-secondary/35">
-        <SectionHeader eyebrow="Loved by families" title="What our patients say" />
+        <SectionHeader eyebrow={h.reviewsEyebrow} title={h.reviewsTitle} />
         <div className={featured.length <= 2 ? "mx-auto grid max-w-4xl gap-6 md:grid-cols-2" : "grid gap-6 md:grid-cols-3"}>
           {featured.map((r) => (
             <Card key={r.id} className="border-border/70 bg-card shadow-none">
               <CardContent className="p-7">
-                <div className="flex gap-1 text-primary" aria-label={`${r.rating} out of 5 stars`}>
+                <div className="flex gap-1 text-primary" aria-label={fill(t.common.starsAria, { rating: String(r.rating) })}>
                   {Array.from({ length: r.rating }).map((_, i) => (
                     <Star key={i} className="h-4 w-4 fill-current" aria-hidden="true" />
                   ))}
@@ -163,7 +170,7 @@ function Index() {
                 <p className="mt-4 font-display text-lg leading-relaxed">“{r.message}”</p>
                 <div className="mt-5 border-t border-border pt-4 text-sm">
                   <p className="font-semibold">{r.name}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{r.treatment ?? "Patient"} · {r.location ?? "Hanamkonda"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{r.treatment ?? t.common.patient} · {r.location ?? t.common.hanamkonda}</p>
                 </div>
               </CardContent>
             </Card>
@@ -174,19 +181,19 @@ function Index() {
       {/* CTA */}
       <Section>
         <div className="rounded-[2rem] bg-foreground px-6 py-12 text-background sm:p-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-background/70">Appointments</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">Ready for a healthier smile?</h2>
-          <p className="mt-4 max-w-xl leading-relaxed text-background/80">Book your appointment online in under a minute — or call us for immediate assistance.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-background/70">{h.ctaEyebrow}</p>
+          <h2 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">{h.ctaTitle}</h2>
+          <p className="mt-4 max-w-xl leading-relaxed text-background/80">{h.ctaDesc}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild variant="hero" size="xl" data-floating-hide>
-              <Link to="/book">Book Appointment</Link>
+              <Link to="/book">{t.common.book}</Link>
             </Button>
             <Button asChild variant="outline" size="xl" className="border-background/40 bg-transparent text-background hover:bg-background/10 hover:text-background">
               <a href={`tel:${SITE.callNow}`}><Phone className="h-4 w-4" /> {SITE.callNowDisplay}</a>
             </Button>
             <Button asChild variant="outline" size="xl" className="border-background/40 bg-transparent text-background hover:bg-background/10 hover:text-background">
-              <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" aria-label="Book on WhatsApp">
-                <WhatsAppIcon className="h-4 w-4 text-whatsapp" /> Book on WhatsApp
+              <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" aria-label={t.common.bookWhatsApp}>
+                <WhatsAppIcon className="h-4 w-4 text-whatsapp" /> {t.common.bookWhatsApp}
               </a>
             </Button>
           </div>

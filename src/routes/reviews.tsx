@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getApprovedReviews, submitReview } from "@/lib/submissions.functions";
 import { format } from "date-fns";
+import { fill, useLanguage } from "@/lib/i18n/LanguageProvider";
 
 const reviewsQO = () =>
   queryOptions({ queryKey: ["approved-reviews"], queryFn: () => getApprovedReviews() });
@@ -38,24 +39,26 @@ function Reviews() {
   const { data: reviews } = useSuspenseQuery(reviewsQO());
   const submit = useServerFn(submitReview);
   const qc = useQueryClient();
+  const { t } = useLanguage();
+  const rv = t.reviews;
   const [form, setForm] = useState({ name: "", location: "", rating: 5, treatment: "", message: "" });
 
   const mut = useMutation({
     mutationFn: async () => submit({ data: { ...form, location: form.location || null, treatment: form.treatment || null } }),
     onSuccess: () => {
-      toast.success("Thanks! Your review will appear after moderation.");
+      toast.success(rv.thanks);
       setForm({ name: "", location: "", rating: 5, treatment: "", message: "" });
       qc.invalidateQueries({ queryKey: ["approved-reviews"] });
     },
-    onError: (e: any) => toast.error(e?.message ?? "Something went wrong"),
+    onError: (e: any) => toast.error(e?.message ?? t.common.somethingWrong),
   });
 
   return (
     <SiteLayout>
       <Section className="bg-soft-gradient !py-16">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Reviews</span>
-          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Loved by <span className="text-gradient">families across Hanamkonda</span></h1>
+          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">{rv.badge}</span>
+          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">{rv.title.pre}<span className="text-gradient">{rv.title.accent}</span>{rv.title.post}</h1>
         </div>
       </Section>
 
@@ -70,7 +73,7 @@ function Reviews() {
               <div className="mt-4 flex items-center justify-between text-xs">
                 <div>
                   <p className="font-semibold text-foreground">{r.name}</p>
-                  <p className="text-muted-foreground">{r.treatment ?? "Patient"} · {r.location ?? "Hanamkonda"}</p>
+                  <p className="text-muted-foreground">{r.treatment ?? t.common.patient} · {r.location ?? t.common.hanamkonda}</p>
                 </div>
                 <span className="text-muted-foreground">{format(new Date(r.created_at as any), "MMM yyyy")}</span>
               </div>
@@ -80,26 +83,26 @@ function Reviews() {
       </Section>
 
       <Section className="bg-surface-tint">
-        <SectionHeader eyebrow="Share your visit" title="Write a review" description="We read every submission. Approved reviews appear here." />
+        <SectionHeader eyebrow={rv.formEyebrow} title={rv.formTitle} description={rv.formDesc} />
         <Card className="mx-auto max-w-2xl border-border/60">
           <CardContent className="p-8">
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); mut.mutate(); }}>
-              <div><Label>Name</Label><Input required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-              <div><Label>Location (optional)</Label><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
-              <div><Label>Rating</Label>
+              <div><Label>{rv.name}</Label><Input required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>{rv.location}</Label><Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} /></div>
+              <div><Label>{rv.rating}</Label>
                 <div className="mt-2 flex gap-1">
                   {[1,2,3,4,5].map((n) => (
-                    <button type="button" key={n} onClick={() => setForm({ ...form, rating: n })} aria-label={`Rate ${n}`}>
+                    <button type="button" key={n} onClick={() => setForm({ ...form, rating: n })} aria-label={fill(rv.rateAria, { n: String(n) })}>
                       <Star className={"h-6 w-6 " + (n <= form.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground")} />
                     </button>
                   ))}
                 </div>
               </div>
-              <div><Label>Treatment (optional)</Label><Input value={form.treatment} onChange={(e) => setForm({ ...form, treatment: e.target.value })} /></div>
-              <div className="sm:col-span-2"><Label>Your review</Label><Textarea required minLength={5} rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></div>
+              <div><Label>{rv.treatment}</Label><Input value={form.treatment} onChange={(e) => setForm({ ...form, treatment: e.target.value })} /></div>
+              <div className="sm:col-span-2"><Label>{rv.yourReview}</Label><Textarea required minLength={5} rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></div>
               <div className="sm:col-span-2">
                 <Button type="submit" variant="hero" size="lg" className="w-full" disabled={mut.isPending}>
-                  {mut.isPending ? "Submitting…" : "Submit review"}
+                  {mut.isPending ? rv.submitting : rv.submit}
                 </Button>
               </div>
             </form>

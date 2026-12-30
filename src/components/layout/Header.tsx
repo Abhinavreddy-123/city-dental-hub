@@ -1,9 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Phone } from "lucide-react";
+import { Menu, X, Phone, Languages, Check } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { LOCALES, LOCALE_LABELS } from "@/lib/i18n/locale";
 
 export function ToothIcon({ className }: { className?: string }) {
   return (
@@ -14,17 +22,44 @@ export function ToothIcon({ className }: { className?: string }) {
 }
 
 const NAV = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
-  { to: "/services", label: "Services" },
-  { to: "/reviews", label: "Reviews" },
-  { to: "/gallery", label: "Gallery" },
-  { to: "/faq", label: "FAQ" },
-  { to: "/contact", label: "Contact" },
+  { to: "/", key: "home" },
+  { to: "/about", key: "about" },
+  { to: "/services", key: "services" },
+  { to: "/reviews", key: "reviews" },
+  { to: "/gallery", key: "gallery" },
+  { to: "/faq", key: "faq" },
+  { to: "/contact", key: "contact" },
 ] as const;
+
+export function LanguageSwitcher() {
+  const { locale, setLocale, t } = useLanguage();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={`${t.common.language}: ${LOCALE_LABELS[locale].name}`}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-sm font-semibold text-foreground hover:bg-secondary"
+        >
+          <Languages className="h-4 w-4 text-primary" aria-hidden="true" />
+          {LOCALE_LABELS[locale].name}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {LOCALES.map((l) => (
+          <DropdownMenuItem key={l} lang={l} onSelect={() => setLocale(l)} className="justify-between gap-6">
+            {LOCALE_LABELS[l].name}
+            {l === locale && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -38,7 +73,7 @@ export function Header() {
           <span className="flex flex-col leading-tight">
             <span className="font-display text-lg font-semibold tracking-tight">{SITE.name}</span>
             <span className="text-[11px] font-medium text-muted-foreground">
-              {SITE.city} · Since {SITE.established}
+              {t.header.tagline}
             </span>
           </span>
         </Link>
@@ -52,30 +87,30 @@ export function Header() {
               className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
               activeProps={{ className: "bg-secondary text-secondary-foreground" }}
             >
-              {item.label}
+              {t.nav[item.key]}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <a
             href={`tel:${SITE.callNow}`}
-            className="inline-flex items-center gap-2 rounded-full border border-primary/30 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-primary/30 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/5 xl:inline-flex"
           >
             <Phone className="h-3.5 w-3.5" /> {SITE.callNowDisplay}
           </a>
-          <Button asChild variant="gradient" size="sm">
-            <Link to="/book">Book Appointment</Link>
+          <Button asChild variant="gradient" size="sm" className="hidden lg:inline-flex">
+            <Link to="/book">{t.common.book}</Link>
           </Button>
+          <button
+            className="rounded-md p-2 lg:hidden"
+            onClick={() => setOpen((s) => !s)}
+            aria-label={t.common.toggleMenu}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-
-        <button
-          className="rounded-md p-2 lg:hidden"
-          onClick={() => setOpen((s) => !s)}
-          aria-label="Toggle menu"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
       </div>
       <div className={cn("lg:hidden", open ? "block" : "hidden")}>
         <div className="space-y-1 border-t border-border/60 bg-background px-4 py-3">
@@ -86,11 +121,11 @@ export function Header() {
               onClick={() => setOpen(false)}
               className="block rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
             >
-              {item.label}
+              {t.nav[item.key]}
             </Link>
           ))}
           <Button asChild variant="gradient" className="mt-2 w-full">
-            <Link to="/book" onClick={() => setOpen(false)}>Book Appointment</Link>
+            <Link to="/book" onClick={() => setOpen(false)}>{t.common.book}</Link>
           </Button>
         </div>
       </div>

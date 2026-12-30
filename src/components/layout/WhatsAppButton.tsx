@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { SITE } from "@/lib/site";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -16,6 +17,7 @@ export function WhatsAppIcon({ className }: { className?: string }) {
 
 export function WhatsAppButton() {
   const [hidden, setHidden] = useState(false);
+  const { t } = useLanguage();
 
   // Keep the floating button from covering a page's primary action
   // (e.g. the booking form's submit button) when that action is on screen.
@@ -45,7 +47,7 @@ export function WhatsAppButton() {
       href={SITE.whatsappLink}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with City Dental Clinic on WhatsApp"
+      aria-label={t.common.whatsappAria}
       className={`group fixed right-4 bottom-[5.25rem] z-50 flex items-center justify-center rounded-full transition-all duration-300 sm:right-6 sm:bottom-[5.5rem] sm:h-[60px] sm:w-[60px] ${
         hidden ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"
       }`}
@@ -58,7 +60,7 @@ export function WhatsAppButton() {
     >
       <WhatsAppIcon className="h-7 w-7 text-on-brand sm:h-[28px] sm:w-[28px]" />
       <span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 text-xs font-semibold text-background opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:block">
-        Chat with us on WhatsApp
+        {t.common.chatWhatsApp}
       </span>
     </a>
   );

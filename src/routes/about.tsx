@@ -3,7 +3,8 @@ import { Heart, Award, Users, Clock, CheckCircle2 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { Card, CardContent } from "@/components/ui/card";
-import { DOCTORS, SITE } from "@/lib/site";
+import { DOCTORS } from "@/lib/site";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -19,32 +20,31 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
-const VALUES = [
-  { icon: Heart, title: "Patient-Centered Care", desc: "Every treatment starts with listening." },
-  { icon: Award, title: "Excellence in Dentistry", desc: "Continuously trained, always up to date." },
-  { icon: Users, title: "Family-Friendly", desc: "Comfortable care for kids, parents & grandparents." },
-  { icon: Clock, title: "Timely & Efficient", desc: "We respect your time — and stick to it." },
-];
+const VALUE_ICONS = [Heart, Award, Users, Clock];
 
 function About() {
+  const { t } = useLanguage();
+  const a = t.about;
   return (
     <SiteLayout>
       <Section className="bg-soft-gradient !py-20">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Our story</span>
+          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">{a.badge}</span>
           <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">
-            26+ years of <span className="text-gradient">gentle, honest dentistry</span>
+            {a.title.pre}<span className="text-gradient">{a.title.accent}</span>{a.title.post}
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            City Dental Clinic opened in {SITE.established} with a simple promise — treat every patient like family. Today, families from Hanamkonda, Warangal and beyond trust us with their smiles.
+            {a.intro}
           </p>
         </div>
       </Section>
 
       <Section>
-        <SectionHeader eyebrow="What we believe" title="Values that guide every visit" />
+        <SectionHeader eyebrow={a.valuesEyebrow} title={a.valuesTitle} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {VALUES.map(({ icon: Icon, title, desc }) => (
+          {a.values.map(({ title, desc }, i) => {
+            const Icon = VALUE_ICONS[i] ?? Heart;
+            return (
             <Card key={title} className="border-border/60">
               <CardContent className="p-6">
                 <div className="grid h-11 w-11 place-items-center rounded-xl bg-hero-gradient text-white shadow-md">
@@ -54,19 +54,22 @@ function About() {
                 <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       </Section>
 
       <Section className="bg-surface-tint">
-        <SectionHeader eyebrow="The team" title="Meet your doctors" description="Two specialists, working together for your whole family." />
+        <SectionHeader eyebrow={a.teamEyebrow} title={a.teamTitle} description={a.teamDesc} />
         <div className="grid gap-8 md:grid-cols-2">
-          {DOCTORS.map((d) => (
-            <Card key={d.slug} className="border-border/60">
+          {DOCTORS.map((base) => {
+            const d = t.doctors[base.slug] ?? base;
+            return (
+            <Card key={base.slug} className="border-border/60">
               <CardContent className="p-8">
                 <div className="flex items-center gap-4">
                   <div className="grid h-16 w-16 place-items-center rounded-2xl bg-hero-gradient text-2xl font-bold text-white shadow-md">
-                    {d.name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
+                    {base.name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
                   </div>
                   <div>
                     <h3 className="text-xl font-bold">{d.name}</h3>
@@ -75,7 +78,7 @@ function About() {
                 </div>
                 <p className="mt-4 text-sm text-muted-foreground">{d.bio}</p>
                 <div className="mt-6">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-primary">Specialisations</h4>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-primary">{a.specialisations}</h4>
                   <ul className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
                     {d.specializations.map((s) => (
                       <li key={s} className="flex items-start gap-2">
@@ -91,15 +94,16 @@ function About() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       </Section>
 
       <Section>
         <div className="mx-auto max-w-3xl rounded-3xl border border-border/60 bg-soft-gradient p-10 text-center">
-          <h2 className="text-2xl font-bold sm:text-3xl">Our mission</h2>
+          <h2 className="text-2xl font-bold sm:text-3xl">{a.missionTitle}</h2>
           <p className="mt-4 text-muted-foreground">
-            To make world-class, painless dentistry accessible to every family in Warangal — with honest advice, transparent pricing and a smile at every visit.
+            {a.mission}
           </p>
         </div>
       </Section>

@@ -5,6 +5,7 @@ import { Section, SectionHeader } from "@/components/ui/section";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SERVICES } from "@/lib/site";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -21,22 +22,26 @@ export const Route = createFileRoute("/services")({
 });
 
 function Services() {
+  const { t } = useLanguage();
+  const sv = t.services;
   return (
     <SiteLayout>
       <Section className="bg-soft-gradient !py-20">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Services</span>
+          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">{sv.badge}</span>
           <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">
-            <span className="text-gradient">Complete dental care</span> in Hanamkonda
+            {sv.title.pre}<span className="text-gradient">{sv.title.accent}</span>{sv.title.post}
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground">Preventive, restorative, cosmetic and specialist — every service you need, delivered by our team of specialists.</p>
+          <p className="mt-4 text-lg text-muted-foreground">{sv.intro}</p>
         </div>
       </Section>
 
       <Section>
         <div className="grid gap-6 md:grid-cols-2">
-          {SERVICES.map((s) => (
-            <Card key={s.slug} className="border-border/60 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]">
+          {SERVICES.map((base) => {
+            const s = t.servicesData[base.slug] ?? base;
+            return (
+            <Card key={base.slug} className="border-border/60 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]">
               <CardContent className="p-8">
                 <h3 className="text-xl font-bold">{s.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{s.summary}</p>
@@ -49,16 +54,14 @@ function Services() {
                 </ul>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       </Section>
 
       <Section className="bg-surface-tint">
         <div className="grid gap-6 md:grid-cols-2">
-          {[
-            { k: "26+ yrs", v: "Combined experience" },
-            { k: "100%", v: "Sterile & safe" },
-          ].map((s) => (
+          {sv.stats.map((s) => (
             <div key={s.v} className="rounded-2xl border border-border/60 bg-white/70 p-8 text-center shadow-sm">
               <p className="text-4xl font-extrabold text-gradient">{s.k}</p>
               <p className="mt-2 text-sm text-muted-foreground">{s.v}</p>
@@ -67,7 +70,7 @@ function Services() {
         </div>
         <div className="mt-10 text-center">
           <Button asChild variant="hero" size="xl">
-            <Link to="/book">Book your visit <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/book">{sv.bookVisit} <ArrowRight className="h-4 w-4" /></Link>
           </Button>
         </div>
       </Section>

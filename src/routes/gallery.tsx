@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteLayout } from "@/components/layout/SiteLayout";
 
-import { Section, SectionHeader } from "@/components/ui/section";
+import { Section } from "@/components/ui/section";
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 
 
@@ -75,6 +76,8 @@ const items = [
 
 
 function Gallery() {
+  const { t } = useLanguage();
+  const g = t.gallery;
 
   return (
 
@@ -84,11 +87,11 @@ function Gallery() {
 
         <div className="mx-auto max-w-3xl text-center">
 
-          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Gallery</span>
+          <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">{g.badge}</span>
 
-          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Inside our <span className="text-gradient">clinic</span></h1>
+          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">{g.title.pre}<span className="text-gradient">{g.title.accent}</span>{g.title.post}</h1>
 
-          <p className="mt-3 text-muted-foreground">A glimpse of our team, treatment rooms and patient smile transformations.</p>
+          <p className="mt-3 text-muted-foreground">{g.intro}</p>
 
         </div>
 
@@ -98,7 +101,7 @@ function Gallery() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
-          {items.map((it) => (
+          {items.map((it, i) => (
 
             <div key={it.title} className={`group relative aspect-square overflow-hidden rounded-2xl shadow-md ${
 
@@ -114,7 +117,7 @@ function Gallery() {
 
                     src={it.beforeImage}
 
-                    alt="Before smile makeover"
+                    alt={g.beforeAlt}
 
                     loading="lazy"
 
@@ -132,7 +135,7 @@ function Gallery() {
 
                     src={it.afterImage}
 
-                    alt="After smile makeover"
+                    alt={g.afterAlt}
 
                     loading="lazy"
 
@@ -152,7 +155,7 @@ function Gallery() {
 
                   src={it.image}
 
-                  alt={it.alt}
+                  alt={g.items[i]?.alt ?? it.alt}
 
                   loading="lazy"
 
@@ -170,13 +173,13 @@ function Gallery() {
 
               <div className="absolute left-4 top-4">
 
-                <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-primary shadow-sm">{it.tag}</span>
+                <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-primary shadow-sm">{g.items[i]?.tag ?? it.tag}</span>
 
               </div>
 
               <div className="absolute inset-x-0 bottom-0 p-4 text-white">
 
-                <p className="text-sm font-semibold">{it.title}</p>
+                <p className="text-sm font-semibold">{g.items[i]?.title ?? it.title}</p>
 
               </div>
 
@@ -186,7 +189,7 @@ function Gallery() {
 
         </div>
 
-        <p className="mt-8 text-center text-xs text-muted-foreground">Visit us in person to see the clinic — Hanamkonda Chowrastha, Warangal.</p>
+        <p className="mt-8 text-center text-xs text-muted-foreground">{g.visit}</p>
 
       </Section>
 

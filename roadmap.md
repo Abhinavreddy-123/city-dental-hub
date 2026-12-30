@@ -40,3 +40,9 @@
 # Friendly local practice redesign
 - [x] Replace the generic blue-green gradient theme with a warm peach, brown and coral design.
 - [x] Rework shared typography, header, footer, buttons and home-page patterns; verify desktop and mobile pages.
+
+# Telugu and Hindi language switch
+- [x] Language switch in the top bar (English, Telugu, Hindi), remembered between visits.
+- [x] Translated home, About, Services, Reviews, Gallery, FAQ, Contact and booking pages plus the top bar and footer; Privacy and Terms stay English (owner's choice).
+- [x] Checked every page in each language on desktop and mobile.
+- [ ] Owner: have a Telugu and a Hindi speaker read the wording before publishing.
