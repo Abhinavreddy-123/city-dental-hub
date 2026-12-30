@@ -241,7 +241,7 @@ function Book() {
             <Card className="border-border/60 bg-surface-tint">
               <CardContent className="p-6">
                 <h3 className="font-semibold">Need help right now?</h3>
-                <p className="mt-2 text-sm text-muted-foreground">Call our emergency line — we're available 24/7.</p>
+                <p className="mt-2 text-sm text-muted-foreground">Call us and our team will help you.</p>
                 <a href={`tel:${SITE.callNow}`} className="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow-md" style={{ background: "var(--gradient-cta)" }}>
                   <Phone className="h-4 w-4" /> {SITE.callNowDisplay}
                 </a>
@@ -253,7 +253,6 @@ function Book() {
                 <ul className="mt-3 space-y-1 text-muted-foreground">
                   <li>Mon – Sat · 11 AM – 2 PM, 5:30 PM – 9 PM</li>
                   <li>Sunday · Closed</li>
-                  <li className="text-emerald-strong">Emergency · 24/7</li>
                 </ul>
               </CardContent>
             </Card>

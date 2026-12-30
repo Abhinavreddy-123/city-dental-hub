@@ -76,7 +76,6 @@ function Contact() {
             <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
               <li>Mon – Sat · 11 AM – 2 PM, 5:30 PM – 9 PM</li>
               <li>Sunday · <span className="font-semibold text-destructive">Closed</span></li>
-              <li className="text-emerald-strong">Emergency · 24/7</li>
             </ul>
           </CardContent></Card>
         </div>

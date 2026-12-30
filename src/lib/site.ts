@@ -190,7 +190,7 @@ export const TIME_SLOTS = [
 export const FAQS = [
   {
     q: "What are your working hours?",
-    a: "We are open Monday to Saturday, 11:00 AM to 2:00 PM and 5:30 PM to 9:00 PM. The clinic is closed on Sundays. Emergency care is available 24/7 — call +91 90304 93936.",
+    a: "We are open Monday to Saturday, 11:00 AM to 2:00 PM and 5:30 PM to 9:00 PM. The clinic is closed on Sundays.",
   },
   {
     q: "Do I need an appointment or can I walk in?",

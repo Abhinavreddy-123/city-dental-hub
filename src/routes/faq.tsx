@@ -25,7 +25,7 @@ function Faq() {
         <div className="mx-auto max-w-3xl text-center">
           <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Help</span>
           <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Frequently asked <span className="text-gradient">questions</span></h1>
-          <p className="mt-3 text-sm text-muted-foreground">Please note: the clinic is <span className="font-semibold text-destructive">closed on Sundays</span>. Emergency care is available 24/7.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Please note: the clinic is <span className="font-semibold text-destructive">closed on Sundays</span>.</p>
         </div>
       </Section>
       <Section className="!pt-6">

@@ -25,7 +25,7 @@ function Terms() {
           <p className="text-sm text-muted-foreground">Last updated: {new Date().getFullYear()}</p>
           <p>By using this website or booking an appointment, you agree to the terms below.</p>
           <h2 className="mt-6 text-xl font-semibold">Appointments</h2>
-          <p>Online bookings are requests and are confirmed by our team over the phone. We reserve the right to reschedule when required. The clinic is closed on Sundays; emergency care is available 24/7 on +91 98491 87844.</p>
+          <p>Online bookings are requests and are confirmed by our team over the phone. We reserve the right to reschedule when required. The clinic is closed on Sundays.</p>
           <h2 className="mt-6 text-xl font-semibold">Medical advice</h2>
           <p>Website content is for information only and is not a substitute for professional medical advice, diagnosis or treatment. Always seek a qualified dentist for personal medical decisions.</p>
           <h2 className="mt-6 text-xl font-semibold">Payments & insurance</h2>
