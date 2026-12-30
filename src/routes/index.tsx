@@ -60,7 +60,7 @@ function Index() {
               <br /> Happy Lives.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-              City Dental Clinic in Hanamkonda has cared for 5,000+ happy patients since 2000 — with painless root canals, gentle pediatric care and beautiful cosmetic dentistry, all under one roof.
+              City Dental Clinic in Hanamkonda has been caring for patients since 2000, with root canal treatment, pediatric dental care and cosmetic dentistry, all under one roof.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="xl" data-floating-hide>
