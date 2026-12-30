@@ -182,7 +182,7 @@ function Index() {
       {/* TESTIMONIALS */}
       <Section className="bg-soft-gradient">
         <SectionHeader eyebrow="Loved by families" title="What our patients say" />
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className={featured.length <= 2 ? "mx-auto grid max-w-4xl gap-6 md:grid-cols-2" : "grid gap-6 md:grid-cols-3"}>
           {featured.map((r) => (
             <Card key={r.id} className="border-border/60 bg-white/80 backdrop-blur">
               <CardContent className="p-6">

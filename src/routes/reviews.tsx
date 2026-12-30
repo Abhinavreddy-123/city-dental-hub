@@ -72,7 +72,7 @@ function Reviews() {
       </Section>
 
       <Section>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className={reviews.length <= 2 ? "mx-auto grid max-w-4xl gap-6 md:grid-cols-2" : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"}>
           {reviews.map((r) => (
             <Card key={r.id} className="border-border/60"><CardContent className="p-6">
               <div className="flex gap-1 text-amber-500">
