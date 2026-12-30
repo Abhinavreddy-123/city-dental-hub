@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { BLOCKED_MESSAGE, RATE_LIMIT_MESSAGE, SLOT_TAKEN_MESSAGE } from "@/lib/booking.server";
 import { DOCTOR_UNAVAILABLE_MESSAGE } from "@/lib/doctor-availability.server";
 import { translateServerMessage } from "@/lib/i18n/LanguageProvider";
