@@ -75,9 +75,8 @@ function Index() {
                 </a>
               </Button>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4">
+            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-4">
               {[
-                { k: "5000+", v: "Happy patients" },
                 { k: "26+ yrs", v: "Experience" },
                 { k: "4.9/5", v: "Patient rating" },
               ].map((s) => (

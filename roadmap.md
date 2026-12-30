@@ -31,3 +31,8 @@
 - [x] Computed "affected" rule, staff badge + filter, "Move to other doctor", reminder skip, affected-appointments endpoint; tested with fake data, test rows removed.
 - [ ] Not yet tested in a browser (needs a staff sign-in): the Needs attention badge, filter and "Move to other doctor" button.
 - [ ] Not tested live: setting time off for today's date (today is a Sunday, which is refused by design).
+
+# Copy: remove 5000+ patient claims
+- [x] Home hero paragraph reworded; "5000+ Happy patients" stat card removed.
+- [x] Same claim removed from About, Services and Reviews (page copy, headings, stat cards and search-result descriptions).
+- [ ] Verify in the browser that no page still shows the 5000+ claim.

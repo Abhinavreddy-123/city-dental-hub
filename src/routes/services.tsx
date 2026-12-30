@@ -54,10 +54,9 @@ function Services() {
       </Section>
 
       <Section className="bg-surface-tint">
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2">
           {[
             { k: "26+ yrs", v: "Combined experience" },
-            { k: "5000+", v: "Patients treated" },
             { k: "100%", v: "Sterile & safe" },
           ].map((s) => (
             <div key={s.v} className="rounded-2xl border border-border/60 bg-white/70 p-8 text-center shadow-sm">

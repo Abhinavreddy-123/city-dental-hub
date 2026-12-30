@@ -11,7 +11,7 @@ export const Route = createFileRoute("/about")({
       { title: "About City Dental Clinic — Since 2000 · Hanamkonda" },
       { name: "description", content: "Our story, our values, and the specialist team behind 26+ years of trusted dental care in Hanamkonda, Warangal." },
       { property: "og:title", content: "About City Dental Clinic" },
-      { property: "og:description", content: "Since 2000 · 5000+ happy patients · Family-friendly dentistry in Hanamkonda." },
+      { property: "og:description", content: "Since 2000 · Family-friendly dentistry in Hanamkonda." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -36,7 +36,7 @@ function About() {
             26+ years of <span className="text-gradient">gentle, honest dentistry</span>
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            City Dental Clinic opened in {SITE.established} with a simple promise — treat every patient like family. Today, more than 5,000 patients from Hanamkonda, Warangal and beyond trust us with their smiles.
+            City Dental Clinic opened in {SITE.established} with a simple promise — treat every patient like family. Today, families from Hanamkonda, Warangal and beyond trust us with their smiles.
           </p>
         </div>
       </Section>

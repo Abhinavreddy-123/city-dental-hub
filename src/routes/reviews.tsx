@@ -21,9 +21,9 @@ export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
       { title: "Patient Reviews · City Dental Clinic Hanamkonda" },
-      { name: "description", content: "Read what our patients say about City Dental Clinic Hanamkonda. 4.9/5 rating from 5000+ happy families." },
+      { name: "description", content: "Read what our patients say about City Dental Clinic Hanamkonda. 4.9/5 average rating." },
       { property: "og:title", content: "Patient Reviews · City Dental Clinic" },
-      { property: "og:description", content: "4.9/5 average rating from 5000+ patients." },
+      { property: "og:description", content: "4.9/5 average rating from our patients." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -55,11 +55,10 @@ function Reviews() {
       <Section className="bg-soft-gradient !py-16">
         <div className="mx-auto max-w-3xl text-center">
           <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-primary shadow-sm">Reviews</span>
-          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Loved by <span className="text-gradient">5000+ families</span></h1>
+          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Loved by <span className="text-gradient">families across Hanamkonda</span></h1>
         </div>
-        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-3">
           {[
-            { k: "5000+", v: "Happy patients" },
             { k: "4.9", v: "Avg rating" },
             { k: "26+", v: "Years" },
             { k: "98%", v: "Satisfaction" },
