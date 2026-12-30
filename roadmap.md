@@ -35,4 +35,4 @@
 # Copy: remove 5000+ patient claims
 - [x] Home hero paragraph reworded; "5000+ Happy patients" stat card removed.
 - [x] Same claim removed from About, Services and Reviews (page copy, headings, stat cards and search-result descriptions).
-- [ ] Verify in the browser that no page still shows the 5000+ claim.
+- [x] Verified in the browser: home, About, Services and Reviews show no 5000+ claim.
