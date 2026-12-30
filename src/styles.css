@@ -89,8 +89,8 @@
   --whatsapp: oklch(0.75 0.18 145);
   --whatsapp-strong: oklch(0.42 0.11 150);
 
-  /* The clinic's established tooth-mark colours stay unchanged. */
-  --gradient-logo: linear-gradient(135deg, oklch(0.71 0.14 235) 0%, oklch(0.73 0.16 165) 100%);
+  /* The tooth-mark sits on the same warm coral-to-peach ramp as the rest of the site. */
+  --gradient-logo: linear-gradient(135deg, oklch(0.55 0.17 25) 0%, oklch(0.68 0.15 42) 100%);
   /* Legacy gradient names are intentionally solid in the new theme. */
   --gradient-hero: var(--primary);
   --gradient-soft: var(--surface-tint);
@@ -144,7 +144,7 @@
   --surface-tint: oklch(0.28 0.03 50);
   --whatsapp: oklch(0.75 0.18 145);
   --whatsapp-strong: oklch(0.8 0.14 145);
-  --gradient-logo: linear-gradient(135deg, oklch(0.71 0.14 235) 0%, oklch(0.73 0.16 165) 100%);
+  --gradient-logo: linear-gradient(135deg, oklch(0.55 0.17 25) 0%, oklch(0.68 0.15 42) 100%);
   --gradient-hero: var(--primary);
   --gradient-soft: var(--surface-tint);
   --gradient-cta: var(--primary);
