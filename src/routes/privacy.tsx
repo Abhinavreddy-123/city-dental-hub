@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { Mail, Phone, ShieldCheck } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Section } from "@/components/ui/section";
 
 const EMAIL = "appointments@citydentalclinichnk.com";
 const PHONE = "+919030493936";
-const PHONE_DISPLAY = "+91 9030493936";
+const PHONE_DISPLAY = "+91 90304 93936";
 
 const SECTIONS = [
   {
@@ -39,26 +40,12 @@ const SECTIONS = [
 ] as const;
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy · City Dental Clinic Hanamkonda" },
-      {
-        name: "description",
-        content:
-          "How City Dental Clinic, Hanamkonda collects, uses and safeguards the information you share when you book an appointment by website or WhatsApp.",
-      },
-      { property: "og:title", content: "Privacy Policy · City Dental Clinic" },
-      {
-        property: "og:description",
-        content:
-          "A plain-language privacy policy: what we collect, how we use it, who processes it for us, and your choices.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://citydentalclinichnk.com/privacy" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://citydentalclinichnk.com/privacy" }],
-  }),
+  head: () =>
+    pageHead(
+      "/privacy",
+      "Privacy Policy | City Dental Clinic Hanamkonda, Warangal",
+      "How City Dental Clinic, Hanamkonda collects, uses and safeguards the information you share when you book an appointment by website or WhatsApp.",
+    ),
   component: Privacy,
 });
 

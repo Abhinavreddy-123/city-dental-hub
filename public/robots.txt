@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /auth
+Disallow: /api
+
+Sitemap: https://citydentalclinichnk.com/sitemap.xml

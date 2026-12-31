@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { Heart, Award, Users, Clock, CheckCircle2 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Section, SectionHeader } from "@/components/ui/section";
@@ -7,16 +8,12 @@ import { DOCTORS } from "@/lib/site";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About City Dental Clinic — Since 2000 · Hanamkonda" },
-      { name: "description", content: "Our story, our values, and the specialist team behind 26+ years of trusted dental care in Hanamkonda, Warangal." },
-      { property: "og:title", content: "About City Dental Clinic" },
-      { property: "og:description", content: "Since 2000 · Family-friendly dentistry in Hanamkonda." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead(
+      "/about",
+      "About City Dental Clinic | Hanamkonda, Warangal",
+      "Meet Dr. P. Manoranjan Reddy and Dr. Srujana Kota of City Dental Clinic, Hanamkonda, Warangal, caring for local families since 2000.",
+    ),
   component: About,
 });
 

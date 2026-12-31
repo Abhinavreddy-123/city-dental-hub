@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Section, SectionHeader } from "@/components/ui/section";
@@ -8,16 +9,12 @@ import { SERVICES } from "@/lib/site";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/services")({
-  head: () => ({
-    meta: [
-      { title: "Dental Services in Hanamkonda — Root Canal, Implants, Cosmetic" },
-      { name: "description", content: "Complete dental services in Hanamkonda: general dentistry, cosmetic, root canal, implants, orthodontics, pediatric, whitening and preventive care." },
-      { property: "og:title", content: "Our Dental Services · City Dental Clinic" },
-      { property: "og:description", content: "Everything from a simple check-up to full-mouth rehabilitation, in one clinic." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead(
+      "/services",
+      "Dental Services | City Dental Clinic Hanamkonda, Warangal",
+      "City Dental Clinic, Hanamkonda, Warangal: general and cosmetic dentistry, root canal, implants, orthodontics, pediatric, whitening and preventive care.",
+    ),
   component: Services,
 });
 

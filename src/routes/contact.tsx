@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -17,16 +18,12 @@ import { SITE } from "@/lib/site";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact City Dental Clinic · Hanamkonda, Warangal" },
-      { name: "description", content: "Get in touch with City Dental Clinic in Hanamkonda. Address, phone numbers, and working hours." },
-      { property: "og:title", content: "Contact City Dental Clinic" },
-      { property: "og:description", content: "Reach us in Hanamkonda Chowrastha or call +91 98491 87844." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead(
+      "/contact",
+      "Contact City Dental Clinic | Hanamkonda, Warangal",
+      "Contact City Dental Clinic, Hanamkonda, Warangal. Call +91 90304 93936. Open Monday to Saturday, 11 AM–2 PM and 5:30 PM–9 PM. Closed Sunday.",
+    ),
   component: Contact,
 });
 

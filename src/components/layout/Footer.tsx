@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, Clock } from "lucide-react";
 import { ToothIcon } from "./Header";
 import { SITE } from "@/lib/site";
+import { TELUGU_NAME } from "@/lib/seo";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export function Footer() {
@@ -17,7 +18,10 @@ export function Footer() {
             >
               <ToothIcon className="h-5 w-5" />
             </span>
-            <span className="font-display text-lg font-semibold">{SITE.name}</span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-display text-lg font-semibold">{SITE.name}</span>
+              <span lang="te" className="text-sm text-muted-foreground">{TELUGU_NAME}</span>
+            </span>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
             {t.footer.blurb}

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,16 +20,12 @@ import { SERVICES, DOCTORS, TIME_SLOTS, SITE } from "@/lib/site";
 import { fill, useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/book")({
-  head: () => ({
-    meta: [
-      { title: "Book a Dental Appointment · City Dental Clinic Hanamkonda" },
-      { name: "description", content: "Book your dental appointment online at City Dental Clinic Hanamkonda. Choose your service, doctor and time slot in under a minute." },
-      { property: "og:title", content: "Book Appointment · City Dental Clinic" },
-      { property: "og:description", content: "Online booking · Mon–Sat · 11AM–2PM, 5:30PM–9PM · Closed Sunday." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead(
+      "/book",
+      "Book an Appointment | City Dental Clinic Hanamkonda",
+      "Book a dental appointment online at City Dental Clinic, Hanamkonda, Warangal. Open Monday to Saturday, 11 AM–2 PM and 5:30 PM–9 PM. Closed Sunday.",
+    ),
   component: Book,
 });
 

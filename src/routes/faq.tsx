@@ -1,20 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Section } from "@/components/ui/section";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/faq")({
-  head: () => ({
-    meta: [
-      { title: "FAQ · City Dental Clinic Hanamkonda" },
-      { name: "description", content: "Answers to common questions about services, pricing, insurance, appointments and Sunday closure at City Dental Clinic Hanamkonda." },
-      { property: "og:title", content: "FAQ · City Dental Clinic" },
-      { property: "og:description", content: "Everything you need to know before your visit." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead(
+      "/faq",
+      "FAQ | City Dental Clinic Hanamkonda, Warangal",
+      "Common questions about City Dental Clinic, Hanamkonda, Warangal: working hours, appointments and walk-ins, and dental care for children.",
+    ),
   component: Faq,
 });
 

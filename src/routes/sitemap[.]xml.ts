@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/start-client-core";
 
-const BASE_URL = "";
+import { SITE_URL as BASE_URL } from "@/lib/seo";
 
 interface Entry { path: string; changefreq?: string; priority?: string; }
 
@@ -13,7 +13,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/about", changefreq: "monthly", priority: "0.8" },
           { path: "/services", changefreq: "monthly", priority: "0.9" },
-          { path: "/pricing", changefreq: "monthly", priority: "0.8" },
           { path: "/book", changefreq: "monthly", priority: "0.9" },
           { path: "/reviews", changefreq: "weekly", priority: "0.7" },
           { path: "/gallery", changefreq: "monthly", priority: "0.6" },

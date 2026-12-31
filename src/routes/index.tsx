@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { dentistSchema, pageHead } from "@/lib/seo";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck, Award, HeartHandshake, Users, Star, Phone, ArrowRight } from "lucide-react";
 import heroImg from "@/assets/hero.jpg";
@@ -16,14 +17,12 @@ const reviewsQO = () =>
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [
-      { title: "City Dental Clinic · Hanamkonda" },
-      { name: "description", content: "Trusted family dental care in Hanamkonda since 2000. Book a visit with City Dental Clinic for gentle, comprehensive treatment." },
-      { property: "og:title", content: "City Dental Clinic · Hanamkonda" },
-      { property: "og:description", content: "Family dental care in Hanamkonda since 2000. Book your visit online." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    ...pageHead(
+      "/",
+      "City Dental Clinic | Dentist in Hanamkonda, Warangal",
+      "City Dental Clinic in Hanamkonda, Warangal: family dental care since 2000. Root canal treatment, pediatric and cosmetic dentistry. Book a visit online.",
+    ),
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(dentistSchema()) }],
   }),
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(reviewsQO());

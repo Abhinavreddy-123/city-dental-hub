@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 
 import { SiteLayout } from "@/components/layout/SiteLayout";
 
@@ -26,23 +27,12 @@ import teamImg from "@/assets/gallery/team photo.jpeg";
 
 export const Route = createFileRoute("/gallery")({
 
-  head: () => ({
-
-    meta: [
-
-      { title: "Clinic Gallery · City Dental Clinic Hanamkonda" },
-
-      { name: "description", content: "Take a look inside City Dental Clinic in Hanamkonda — modern equipment, sterile treatment rooms and smile transformations." },
-
-      { property: "og:title", content: "Gallery · City Dental Clinic" },
-
-      { property: "og:description", content: "Inside our clinic and patient smile transformations." },
-
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-
-  }),
+  head: () =>
+    pageHead(
+      "/gallery",
+      "Clinic Gallery | City Dental Clinic Hanamkonda, Warangal",
+      "Photos of City Dental Clinic in Hanamkonda, Warangal: reception, treatment room, sterilisation area, digital X-ray and our team.",
+    ),
 
   component: Gallery,
 

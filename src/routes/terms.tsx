@@ -1,18 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Section } from "@/components/ui/section";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({
-    meta: [
-      { title: "Terms of Service · City Dental Clinic" },
-      { name: "description", content: "The terms that apply when you use City Dental Clinic's website and services." },
-      { property: "og:title", content: "Terms of Service · City Dental Clinic" },
-      { property: "og:description", content: "The terms that apply when you use City Dental Clinic's website and services." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead(
+      "/terms",
+      "Terms of Service | City Dental Clinic Hanamkonda, Warangal",
+      "The terms that apply when you use the website and services of City Dental Clinic, Hanamkonda, Warangal.",
+    ),
   component: Terms,
 });
 
@@ -31,7 +28,7 @@ function Terms() {
           <h2 className="mt-6 text-xl font-semibold">Payments & insurance</h2>
           <p>Estimates given online are indicative. Final treatment costs are confirmed after clinical examination.</p>
           <h2 className="mt-6 text-xl font-semibold">Contact</h2>
-          <p>Questions? Call us on +91 98491 87844 or write to us via the Contact page.</p>
+          <p>Questions? Call us on +91 90304 93936 or write to us via the Contact page.</p>
         </article>
       </Section>
     </SiteLayout>

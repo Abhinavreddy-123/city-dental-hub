@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { shareHead } from "@/lib/seo";
 import { useState } from "react";
 import { queryOptions, useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -27,7 +28,9 @@ export const Route = createFileRoute("/reviews")({
       { property: "og:description", content: "Patient reviews for City Dental Clinic Hanamkonda." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...shareHead("/reviews").meta,
     ],
+    links: shareHead("/reviews").links,
   }),
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(reviewsQO());
