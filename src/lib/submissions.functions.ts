@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestIP } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { rejectPublicReviewSubmission } from "./reviews.server";
 
 function anonClient() {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
@@ -99,22 +100,9 @@ export const submitContact = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-const reviewSchema = z.object({
-  name: z.string().trim().min(2).max(100),
-  location: z.string().trim().max(100).optional().nullable(),
-  rating: z.number().int().min(1).max(5),
-  treatment: z.string().trim().max(100).optional().nullable(),
-  message: z.string().trim().min(5).max(1500),
-});
-
+// Keep the former endpoint as a tombstone: no validation or database write runs.
 export const submitReview = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => reviewSchema.parse(data))
-  .handler(async ({ data }) => {
-    const supabase = anonClient();
-    const { error } = await supabase.from("reviews").insert({ ...data, approved: false });
-    if (error) throw new Error(error.message);
-    return { ok: true as const };
-  });
+  .handler(async () => rejectPublicReviewSubmission());
 
 export const getApprovedReviews = createServerFn({ method: "GET" }).handler(async () => {
   try {

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/contact")({
   head: () =>
     pageHead(
       "/contact",
-      "Contact City Dental Clinic | Hanamkonda, Warangal",
+      "Contact | City Dental Clinic, Hanamkonda",
       "Contact City Dental Clinic, Hanamkonda, Warangal. Call +91 90304 93936. Open Monday to Saturday, 11 AM–2 PM and 5:30 PM–9 PM. Closed Sunday.",
     ),
   component: Contact,

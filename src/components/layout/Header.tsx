@@ -25,7 +25,6 @@ const NAV = [
   { to: "/", key: "home" },
   { to: "/about", key: "about" },
   { to: "/services", key: "services" },
-  { to: "/reviews", key: "reviews" },
   { to: "/gallery", key: "gallery" },
   { to: "/faq", key: "faq" },
   { to: "/contact", key: "contact" },

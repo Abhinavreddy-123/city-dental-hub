@@ -23,7 +23,7 @@ export const Route = createFileRoute("/book")({
   head: () =>
     pageHead(
       "/book",
-      "Book an Appointment | City Dental Clinic Hanamkonda",
+      "Appointments | City Dental Clinic, Hanamkonda",
       "Book a dental appointment online at City Dental Clinic, Hanamkonda, Warangal. Open Monday to Saturday, 11 AM–2 PM and 5:30 PM–9 PM. Closed Sunday.",
     ),
   component: Book,

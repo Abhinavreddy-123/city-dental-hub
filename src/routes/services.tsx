@@ -12,8 +12,8 @@ export const Route = createFileRoute("/services")({
   head: () =>
     pageHead(
       "/services",
-      "Dental Services | City Dental Clinic Hanamkonda, Warangal",
-      "City Dental Clinic, Hanamkonda, Warangal: general and cosmetic dentistry, root canal, implants, orthodontics, pediatric, whitening and preventive care.",
+      "Dental Services | City Dental Clinic, Hanamkonda",
+      "City Dental Clinic, Hanamkonda, Warangal. Services include general dentistry, root canal treatment, implants, orthodontics, pediatric and cosmetic dentistry.",
     ),
   component: Services,
 });
@@ -57,15 +57,7 @@ function Services() {
       </Section>
 
       <Section className="bg-surface-tint">
-        <div className="grid gap-6 md:grid-cols-2">
-          {sv.stats.map((s) => (
-            <div key={s.v} className="rounded-2xl border border-border/60 bg-white/70 p-8 text-center shadow-sm">
-              <p className="text-4xl font-extrabold text-gradient">{s.k}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{s.v}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-10 text-center">
+        <div className="text-center">
           <Button asChild variant="hero" size="xl">
             <Link to="/book">{sv.bookVisit} <ArrowRight className="h-4 w-4" /></Link>
           </Button>

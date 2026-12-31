@@ -30,7 +30,7 @@ export const Route = createFileRoute("/gallery")({
   head: () =>
     pageHead(
       "/gallery",
-      "Clinic Gallery | City Dental Clinic Hanamkonda, Warangal",
+      "Gallery | City Dental Clinic, Hanamkonda",
       "Photos of City Dental Clinic in Hanamkonda, Warangal: reception, treatment room, sterilisation area, digital X-ray and our team.",
     ),
 
@@ -42,11 +42,11 @@ export const Route = createFileRoute("/gallery")({
 
 const items = [
 
-  { title: "Reception", tag: "Clinic", image: receptionImg, alt: "Modern dental clinic reception area" },
+  { title: "Reception", tag: "Clinic", image: receptionImg, alt: "Clinic reception area" },
 
-  { title: "Treatment room", tag: "Clinic", image: treatmentRoomImg, alt: "Dental treatment room with modern equipment" },
+  { title: "Treatment room", tag: "Clinic", image: treatmentRoomImg, alt: "Dental treatment room" },
 
-  { title: "Sterilisation area", tag: "Safety", image: sterilizationImg, alt: "Sterile dental instrument processing area" },
+  { title: "Sterilisation area", tag: "Sterilisation area", image: sterilizationImg, alt: "Instrument processing area" },
 
   { title: "Digital X-ray", tag: "Equipment", image: xrayImg, alt: "Digital dental X-ray and imaging equipment" },
 

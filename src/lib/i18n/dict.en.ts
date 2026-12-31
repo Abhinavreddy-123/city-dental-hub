@@ -15,7 +15,7 @@ export const en = {
     home: "Home",
     about: "About",
     services: "Services",
-    reviews: "Reviews",
+
     gallery: "Gallery",
     faq: "FAQ",
     contact: "Contact",
@@ -36,15 +36,15 @@ export const en = {
     patient: "Patient",
     hanamkonda: "Hanamkonda",
     somethingWrong: "Something went wrong",
-    starsAria: "{rating} out of 5 stars",
+
   },
   header: {
-    tagline: "Hanamkonda, Warangal · Since 2000",
+    tagline: "Hanamkonda, Warangal",
   },
   footer: {
-    blurb: "Healthy Smiles, Happy Lives. Trusted family & specialist dental care in Hanamkonda since 2000.",
+    blurb: "City Dental Clinic, Hanamkonda.",
     quickLinks: "Quick links",
-    patientReviews: "Patient Reviews",
+
     reachUs: "Reach us",
     address:
       "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, near Vijaya Theater Road, Chowrastha, Hanamkonda, Warangal, Telangana 506001",
@@ -54,105 +54,120 @@ export const en = {
     rights: "City Dental Clinic. All rights reserved.",
   },
   home: {
-    eyebrow: "Hanamkonda · Family dental care since 2000",
-    titleLine1: "Healthy Smiles,",
-    titleLine2: "Happy Lives.",
+    eyebrow: "City Dental Clinic, Hanamkonda",
+    titleLine1: "City Dental Clinic,",
+    titleLine2: "Hanamkonda",
     intro:
-      "City Dental Clinic in Hanamkonda has been caring for patients since 2000, with root canal treatment, pediatric dental care and cosmetic dentistry, all under one roof.",
-    yearsLabel: "years of experience",
+      "City Dental Clinic, Hanamkonda, Warangal. Dental services include general dentistry, root canal treatment, implants, orthodontics, pediatric and cosmetic dentistry.",
+
     hoursLine: "Mon–Sat 11AM–2PM, 5:30PM–9PM · Sunday closed",
-    heroAlt: "Friendly dentist with patient at City Dental Clinic Hanamkonda",
-    sterile: "100% sterile · Autoclaved every visit",
-    highlights: [
-      { title: "Safe & Sterile", desc: "Hospital-grade sterilisation on every instrument." },
-      { title: "Expert Doctors", desc: "26+ years of specialist experience." },
-      { title: "Family Friendly", desc: "Warm, gentle care for every age." },
-      { title: "Patient First", desc: "Transparent plans, honest advice, always." },
-    ],
+    heroAlt: "Dentist with patient",
+
+
     doctorsEyebrow: "Meet Our Doctors",
-    doctorsTitle: "Specialists you can trust",
+    doctorsTitle: "Our doctors",
     doctorsDesc:
-      "Both our doctors are members of the Indian Dental Association and are known for their gentle chair-side manner.",
+      "Both our doctors are members of the Indian Dental Association.",
     servicesEyebrow: "Our Services",
-    servicesTitle: "Complete dental care under one roof",
-    servicesDesc: "From routine cleaning to full-mouth rehabilitation, we handle everything in-house.",
+    servicesTitle: "Dental services",
+    servicesDesc: "Services include cleaning and full-mouth rehabilitation.",
     viewAllServices: "View all services",
-    reviewsEyebrow: "Loved by families",
-    reviewsTitle: "What our patients say",
+
+
     ctaEyebrow: "Appointments",
-    ctaTitle: "Ready for a healthier smile?",
-    ctaDesc: "Book your appointment online in under a minute — or call us for immediate assistance.",
+    ctaTitle: "Appointment information",
+    ctaDesc: "Appointment requests are confirmed by phone.",
   },
   about: {
     badge: "Our story",
-    title: { pre: "26+ years of ", accent: "gentle, honest dentistry", post: "" },
+    title: {
+  "pre": "About ",
+  "accent": "City Dental Clinic, Hanamkonda",
+  "post": ""
+},
     intro:
-      "City Dental Clinic opened in 2000 with a simple promise — treat every patient like family. Today, families from Hanamkonda, Warangal and beyond trust us with their smiles.",
-    valuesEyebrow: "What we believe",
-    valuesTitle: "Values that guide every visit",
-    values: [
-      { title: "Patient-Centered Care", desc: "Every treatment starts with listening." },
-      { title: "Excellence in Dentistry", desc: "Continuously trained, always up to date." },
-      { title: "Family-Friendly", desc: "Comfortable care for kids, parents & grandparents." },
-      { title: "Timely & Efficient", desc: "We respect your time — and stick to it." },
-    ],
+      "City Dental Clinic is in Hanamkonda, Warangal.",
+
+
+
     teamEyebrow: "The team",
-    teamTitle: "Meet your doctors",
-    teamDesc: "Two specialists, working together for your whole family.",
-    specialisations: "Specialisations",
-    missionTitle: "Our mission",
-    mission:
-      "To make world-class, painless dentistry accessible to every family in Warangal — with honest advice, transparent pricing and a smile at every visit.",
+    teamTitle: "Our doctors",
+    teamDesc: "",
+
+
+
   },
   services: {
     badge: "Services",
-    title: { pre: "", accent: "Complete dental care", post: " in Hanamkonda" },
+    title: {
+  "pre": "Dental services — ",
+  "accent": "City Dental Clinic, Hanamkonda",
+  "post": ""
+},
     intro:
-      "Preventive, restorative, cosmetic and specialist — every service you need, delivered by our team of specialists.",
-    stats: [
-      { k: "26+ yrs", v: "Combined experience" },
-      { k: "100%", v: "Sterile & safe" },
-    ],
+      "Preventive, restorative and cosmetic dental services.",
+
     bookVisit: "Book your visit",
   },
-  reviews: {
-    badge: "Reviews",
-    title: { pre: "Loved by ", accent: "families across Hanamkonda", post: "" },
-    formEyebrow: "Share your visit",
-    formTitle: "Write a review",
-    formDesc: "We read every submission. Approved reviews appear here.",
-    name: "Name",
-    location: "Location (optional)",
-    rating: "Rating",
-    rateAria: "Rate {n}",
-    treatment: "Treatment (optional)",
-    yourReview: "Your review",
-    submitting: "Submitting…",
-    submit: "Submit review",
-    thanks: "Thanks! Your review will appear after moderation.",
-  },
+
   gallery: {
     badge: "Gallery",
-    title: { pre: "Inside our ", accent: "clinic", post: "" },
-    intro: "A glimpse of our team, treatment rooms and patient smile transformations.",
+    title: {
+  "pre": "Gallery — ",
+  "accent": "City Dental Clinic, Hanamkonda",
+  "post": ""
+},
+    intro: "Photos of the clinic, treatment room and team.",
     items: [
-      { title: "Reception", tag: "Clinic", alt: "Modern dental clinic reception area" },
-      { title: "Treatment room", tag: "Clinic", alt: "Dental treatment room with modern equipment" },
-      { title: "Sterilisation area", tag: "Safety", alt: "Sterile dental instrument processing area" },
-      { title: "Digital X-ray", tag: "Equipment", alt: "Digital dental X-ray and imaging equipment" },
-      { title: "Doctor-patient interaction", tag: "Care", alt: "Doctor consulting with patient" },
-      { title: "Our team", tag: "People", alt: "City Dental Clinic dental team" },
-    ],
-    visit: "Visit us in person to see the clinic — Hanamkonda Chowrastha, Warangal.",
+  {
+    "title": "Reception",
+    "tag": "Clinic",
+    "alt": "Clinic reception area"
+  },
+  {
+    "title": "Treatment room",
+    "tag": "Clinic",
+    "alt": "Dental treatment room"
+  },
+  {
+    "title": "Sterilisation area",
+    "tag": "Sterilisation area",
+    "alt": "Instrument processing area"
+  },
+  {
+    "title": "Digital X-ray",
+    "tag": "Equipment",
+    "alt": "Digital dental X-ray and imaging equipment"
+  },
+  {
+    "title": "Doctor-patient interaction",
+    "tag": "Care",
+    "alt": "Doctor consulting with patient"
+  },
+  {
+    "title": "Our team",
+    "tag": "People",
+    "alt": "City Dental Clinic dental team"
+  }
+],
+    visit: "Clinic location: Hanamkonda, Warangal.",
   },
   faq: {
     badge: "Help",
-    title: { pre: "Frequently asked ", accent: "questions", post: "" },
+    title: {
+  "pre": "FAQ — ",
+  "accent": "City Dental Clinic, Hanamkonda",
+  "post": ""
+},
     note: { pre: "Please note: the clinic is ", accent: "closed on Sundays", post: "." },
   },
   contact: {
     badge: "Contact",
-    title: { pre: "We're here to ", accent: "help", post: "" },
+    title: {
+  "pre": "Contact — ",
+  "accent": "City Dental Clinic, Hanamkonda",
+  "post": ""
+},
     address: "Address",
     phone: "Phone",
     phoneLabels: ["Emergency / Call Now", "Reception", "Appointments"],
@@ -170,8 +185,12 @@ export const en = {
   },
   book: {
     badge: "Appointments",
-    title: { pre: "Book your ", accent: "visit", post: "" },
-    intro: "Takes less than a minute. Our team will call to confirm your slot.",
+    title: {
+  "pre": "Appointments — ",
+  "accent": "City Dental Clinic, Hanamkonda",
+  "post": ""
+},
+    intro: "Our team will call to confirm your appointment request.",
     fullName: "Full name",
     phone: "Phone number",
     service: "Service",
@@ -192,8 +211,8 @@ export const en = {
     request: "Request appointment",
     sundayError: "We are closed on Sundays. Please pick another day.",
     received: "Appointment request received!",
-    helpTitle: "Need help right now?",
-    helpDesc: "Call us and our team will help you.",
+    helpTitle: "Contact information",
+    helpDesc: "Telephone: +91 90304 93936",
     clinicHours: "Clinic hours",
     doneTitle: "You're booked, {name}!",
     doneDesc: "Our team will call you shortly to confirm your appointment.",

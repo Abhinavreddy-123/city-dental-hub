@@ -9,7 +9,7 @@ export const Route = createFileRoute("/faq")({
   head: () =>
     pageHead(
       "/faq",
-      "FAQ | City Dental Clinic Hanamkonda, Warangal",
+      "FAQ | City Dental Clinic, Hanamkonda",
       "Common questions about City Dental Clinic, Hanamkonda, Warangal: working hours, appointments and walk-ins, and dental care for children.",
     ),
   component: Faq,

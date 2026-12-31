@@ -1,40 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { dentistSchema, pageHead } from "@/lib/seo";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ShieldCheck, Award, HeartHandshake, Users, Star, Phone, ArrowRight } from "lucide-react";
+import { Phone, ArrowRight } from "lucide-react";
 import heroImg from "@/assets/hero.jpg";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { WhatsAppIcon } from "@/components/layout/WhatsAppButton";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { SITE, SERVICES, DOCTORS } from "@/lib/site";
-import { getApprovedReviews } from "@/lib/submissions.functions";
-import { fill, useLanguage } from "@/lib/i18n/LanguageProvider";
-
-const reviewsQO = () =>
-  queryOptions({ queryKey: ["approved-reviews"], queryFn: () => getApprovedReviews() });
+import { useLanguage } from "@/lib/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     ...pageHead(
       "/",
-      "City Dental Clinic | Dentist in Hanamkonda, Warangal",
-      "City Dental Clinic in Hanamkonda, Warangal: family dental care since 2000. Root canal treatment, pediatric and cosmetic dentistry. Book a visit online.",
+      "City Dental Clinic, Hanamkonda | Dental Services",
+      "City Dental Clinic, Hanamkonda, Warangal. Dental services: general dentistry, root canal treatment, implants, orthodontics, pediatric and cosmetic dentistry.",
     ),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(dentistSchema()) }],
   }),
-  loader: ({ context }) => {
-    context.queryClient.ensureQueryData(reviewsQO());
-  },
   component: Index,
 });
 
-const HIGHLIGHT_ICONS = [ShieldCheck, Award, HeartHandshake, Users];
-
 function Index() {
-  const { data: reviews } = useSuspenseQuery(reviewsQO());
-  const featured = reviews.slice(0, 3);
   const { t } = useLanguage();
   const h = t.home;
 
@@ -66,13 +53,7 @@ function Index() {
                 </a>
               </Button>
             </div>
-            <dl className="mt-9 flex items-center gap-4 border-t border-border pt-5">
-              <dt className="font-display text-4xl font-semibold text-primary">26+</dt>
-              <dd className="text-sm text-muted-foreground">
-                {h.yearsLabel}
-                <span className="mt-1 block text-xs">{h.hoursLine}</span>
-              </dd>
-            </dl>
+            <p className="mt-9 border-t border-border pt-5 text-sm text-muted-foreground">{h.hoursLine}</p>
           </div>
           <div className="mx-auto w-full max-w-lg">
             <div className="relative">
@@ -85,28 +66,9 @@ function Index() {
                 className="relative aspect-[4/5] w-full rounded-[10rem_10rem_2rem_2rem] object-cover shadow-[var(--shadow-lg)]"
               />
             </div>
-            <p className="mt-7 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <ShieldCheck className="h-4 w-4 text-primary" /> {h.sterile}
-            </p>
           </div>
         </div>
       </section>
-
-      {/* HIGHLIGHTS */}
-      <Section className="!py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {h.highlights.map(({ title, desc }, i) => {
-            const Icon = HIGHLIGHT_ICONS[i] ?? ShieldCheck;
-            return (
-              <div key={title} className="border-l-2 border-secondary pl-5">
-                <Icon className="h-5 w-5 text-primary" />
-                <h3 className="mt-3 font-semibold">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </Section>
 
       {/* DOCTORS */}
       <Section className="bg-surface-tint">
@@ -125,8 +87,6 @@ function Index() {
                   <p className="mt-1 text-xs font-medium text-muted-foreground">{doc.qualifications}</p>
                 </div>
               </div>
-              <p className="mt-5 leading-relaxed text-muted-foreground">{doc.bio}</p>
-              <p className="mt-4 text-sm font-semibold text-primary">{doc.focus}</p>
             </article>
             );
           })}
@@ -151,29 +111,6 @@ function Index() {
           <Button asChild variant="outline" size="lg">
             <Link to="/services">{h.viewAllServices} <ArrowRight className="h-4 w-4" /></Link>
           </Button>
-        </div>
-      </Section>
-
-      {/* TESTIMONIALS */}
-      <Section className="bg-secondary/35">
-        <SectionHeader eyebrow={h.reviewsEyebrow} title={h.reviewsTitle} />
-        <div className={featured.length <= 2 ? "mx-auto grid max-w-4xl gap-6 md:grid-cols-2" : "grid gap-6 md:grid-cols-3"}>
-          {featured.map((r) => (
-            <Card key={r.id} className="border-border/70 bg-card shadow-none">
-              <CardContent className="p-7">
-                <div className="flex gap-1 text-primary" aria-label={fill(t.common.starsAria, { rating: String(r.rating) })}>
-                  {Array.from({ length: r.rating }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-current" aria-hidden="true" />
-                  ))}
-                </div>
-                <p className="mt-4 font-display text-lg leading-relaxed">“{r.message}”</p>
-                <div className="mt-5 border-t border-border pt-4 text-sm">
-                  <p className="font-semibold">{r.name}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{r.treatment ?? t.common.patient} · {r.location ?? t.common.hanamkonda}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
         </div>
       </Section>
 

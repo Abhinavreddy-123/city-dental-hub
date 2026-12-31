@@ -46,3 +46,11 @@
 - [x] Translated home, About, Services, Reviews, Gallery, FAQ, Contact and booking pages plus the top bar and footer; Privacy and Terms stay English (owner's choice).
 - [x] Checked every page in each language on desktop and mobile.
 - [ ] Owner: have a Telugu and a Hindi speaker read the wording before publishing.
+
+# Apply public wording audit (do not publish)
+- [x] Replace promotional wording in English, Telugu and Hindi; preserve protected areas.
+- [x] Remove public testimonials and review links; redirect Reviews and disable submission without deleting data.
+- [x] Delete the four unreferenced gallery files and reduce the sitemap to nine URLs.
+- [x] Verified 42 page/language/device combinations, Reviews 301, submission 404, nine sitemap URLs and simulated booking success in all languages; 74 isolated tests passed. No real booking or alert.
+- [x] Provide a before/after file report and complete Telugu/Hindi string list.
+- [x] Owner chose preview-only changes: shared direct review-insert access intentionally unchanged.

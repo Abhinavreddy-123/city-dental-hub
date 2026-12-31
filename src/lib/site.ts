@@ -1,8 +1,7 @@
 export const SITE = {
   name: "City Dental Clinic",
   legalName: "City Dental Clinic",
-  tagline: "Healthy Smiles, Happy Lives",
-  established: 2000,
+  tagline: "City Dental Clinic, Hanamkonda",
   address:
     "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, near Vijaya Theater Road, Chowrastha, Hanamkonda, Warangal, Telangana 506001",
   city: "Hanamkonda, Warangal",
@@ -34,35 +33,21 @@ export const DOCTORS = [
   {
     slug: "manoranjan-reddy",
     name: "Dr. P. Manoranjan Reddy",
-    qualifications: "MDS (Endodontics), BDS · Certified Cosmetic Dental Surgeon",
-    focus: "Root Canals · Cosmetic Dentistry · Crowns & Veneers",
+    qualifications: "MDS (Endodontics), BDS",
+    focus: "",
     bio:
-      "With 26+ years of clinical experience, Dr. Manoranjan is known for his gentle chair-side manner and precise, single-visit root canal technique.",
-    specializations: [
-      "Single Visit Root Canal Treatment",
-      "Cosmetic Dentistry & Smile Makeovers",
-      "Dental Crowns & Bridges",
-      "Post & Core Treatment",
-      "Re-Root Canal Treatment",
-      "Dental Veneers & Laminates",
-    ],
+      "",
+    specializations: [],
     memberships: ["Indian Dental Association"],
   },
   {
     slug: "srujana-kota",
     name: "Dr. Srujana Kota",
     qualifications: "BDS, FAGE (Manipal)",
-    focus: "General & Pediatric Dentistry · Preventive Care",
+    focus: "",
     bio:
-      "Warm, patient and wonderful with children — Dr. Srujana specialises in preventive and family dentistry, and is a favourite with anxious patients.",
-    specializations: [
-      "General Dentistry & Checkups",
-      "Pediatric Dentistry",
-      "Preventive Dental Care",
-      "Dental Fillings & Restorations",
-      "Teeth Cleaning & Scaling",
-      "Fluoride & Sealants",
-    ],
+      "",
+    specializations: [],
     memberships: ["Indian Dental Association"],
   },
 ] as const;
@@ -72,7 +57,7 @@ export const SERVICES = [
     slug: "general-dentistry",
     title: "General Dentistry",
     icon: "Stethoscope",
-    summary: "Comprehensive check-ups, cleaning, fillings, extractions and gum care.",
+    summary: "Check-ups, cleaning, fillings, extractions and gum care.",
     features: [
       "Dental examinations",
       "Professional teeth cleaning",
@@ -86,11 +71,11 @@ export const SERVICES = [
     slug: "cosmetic-dentistry",
     title: "Cosmetic Dentistry",
     icon: "Sparkles",
-    summary: "Beautiful, natural-looking smiles with veneers, bonding and reshaping.",
+    summary: "Veneers, dental bonding and tooth reshaping.",
     features: [
       "Porcelain veneers",
       "Dental bonding",
-      "Smile makeovers",
+      "Cosmetic dentistry",
       "Tooth reshaping",
       "Gum contouring",
       "Composite restorations",
@@ -100,21 +85,21 @@ export const SERVICES = [
     slug: "root-canal",
     title: "Root Canal Treatment",
     icon: "Activity",
-    summary: "Painless, single-visit RCT by our endodontics specialist.",
+    summary: "Root canal treatment.",
     features: [
-      "Single-visit root canal",
+      "Root canal treatment",
       "Multi-rooted tooth treatment",
       "Re-root canal treatment",
       "Post & core restoration",
       "Apicoectomy",
-      "Advanced pain management",
+      "Pain management",
     ],
   },
   {
     slug: "dental-implants",
     title: "Dental Implants",
     icon: "Bone",
-    summary: "Replace missing teeth with permanent, natural-feeling implants.",
+    summary: "Dental implant procedures.",
     features: [
       "Single tooth implants",
       "Multiple tooth implants",
@@ -128,7 +113,7 @@ export const SERVICES = [
     slug: "orthodontics",
     title: "Orthodontics",
     icon: "Smile",
-    summary: "Straighten your teeth with braces, ceramic or clear aligners.",
+    summary: "Metal braces, ceramic braces and clear aligners.",
     features: [
       "Traditional metal braces",
       "Ceramic braces",
@@ -142,7 +127,7 @@ export const SERVICES = [
     slug: "pediatric",
     title: "Pediatric Dentistry",
     icon: "Baby",
-    summary: "Gentle, playful dental care for children of every age.",
+    summary: "Pediatric dentistry.",
     features: [
       "First dental visit guidance",
       "Preventive care for children",
@@ -156,7 +141,7 @@ export const SERVICES = [
     slug: "teeth-whitening",
     title: "Teeth Whitening",
     icon: "Sun",
-    summary: "Brighter, whiter smiles in a single visit.",
+    summary: "Teeth whitening.",
     features: [
       "In-office power whitening",
       "Take-home whitening kits",
@@ -170,7 +155,7 @@ export const SERVICES = [
     slug: "preventive",
     title: "Preventive Care",
     icon: "Shield",
-    summary: "Regular check-ups and guidance to keep problems away.",
+    summary: "Dental check-ups and oral hygiene guidance.",
     features: [
       "Regular check-ups",
       "Professional cleaning",
@@ -198,6 +183,6 @@ export const FAQS = [
   },
   {
     q: "Is the clinic child-friendly?",
-    a: "Absolutely. Dr. Srujana specialises in pediatric dentistry and our team is trained to keep children calm, safe and smiling.",
+    a: "Pediatric dentistry is available.",
   },
 ];
