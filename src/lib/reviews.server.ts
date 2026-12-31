@@ -2,3 +2,7 @@
 export function rejectPublicReviewSubmission(): Response {
   return new Response("Not found", { status: 404 });
 }
+
+export function rejectPublicReviewRead(): Response {
+  return new Response("Not found", { status: 404 });
+}

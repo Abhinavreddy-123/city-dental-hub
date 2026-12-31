@@ -54,3 +54,8 @@
 - [x] Verified 42 page/language/device combinations, Reviews 301, submission 404, nine sitemap URLs and simulated booking success in all languages; 74 isolated tests passed. No real booking or alert.
 - [x] Provide a before/after file report and complete Telugu/Hindi string list.
 - [x] Owner chose preview-only changes: shared direct review-insert access intentionally unchanged.
+
+# Close remaining public review writes
+- [x] Inspect live policies and remove the public INSERT policy; keep staff policies and stored rows.
+- [x] Confirm no callers remain and retire getApprovedReviews with 404.
+- [x] Verified four remaining policies and both unchanged stored reviews; 83 automated tests pass, including isolated write-denial/admin-moderation checks. Both retired endpoints return 404 through HTTP and browser RPC; code review clean.

@@ -1,14 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestIP } from "@tanstack/react-start/server";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { rejectPublicReviewSubmission } from "./reviews.server";
-
-function anonClient() {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-  });
-}
+import { rejectPublicReviewSubmission, rejectPublicReviewRead } from "./reviews.server";
 
 function callerIp(): string | null {
   try {
@@ -104,23 +97,6 @@ export const submitContact = createServerFn({ method: "POST" })
 export const submitReview = createServerFn({ method: "POST" })
   .handler(async () => rejectPublicReviewSubmission());
 
-export const getApprovedReviews = createServerFn({ method: "GET" }).handler(async () => {
-  try {
-    const supabase = anonClient();
-    const { data, error } = await supabase
-      .from("reviews")
-      .select("id, name, location, rating, treatment, message, created_at")
-      .eq("approved", true)
-      .order("created_at", { ascending: false })
-      .limit(60);
-    if (error) {
-      console.error("getApprovedReviews failed:", error.message);
-      return [];
-    }
-    return data ?? [];
-  } catch (err) {
-    // Transient backend/network failure (e.g. upstream 521) — degrade gracefully
-    console.error("getApprovedReviews threw:", err);
-    return [];
-  }
-});
+// No app callers remain; retain the former read endpoint as a 404 tombstone too.
+export const getApprovedReviews = createServerFn({ method: "GET" })
+  .handler(async () => rejectPublicReviewRead());
