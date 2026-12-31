@@ -51,7 +51,7 @@ export const en = {
     help: "Help",
     privacy: "Privacy Policy",
     terms: "Terms of Service",
-    rights: "City Multispeciality Dental Hospital. All rights reserved.",
+    rights: "City Dental Clinic. All rights reserved.",
   },
   home: {
     eyebrow: "Hanamkonda · Family dental care since 2000",
