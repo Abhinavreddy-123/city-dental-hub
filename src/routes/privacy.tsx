@@ -74,8 +74,7 @@ function Privacy() {
               Who we are
             </h2>
             <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
-              City Dental Clinic, KR &amp; MS Reddy Complex, Vijaya Talkies Road, Hanamkonda,
-              Warangal, Telangana 506001.
+              Shop No #1, KR &amp; MS Reddy Complex, City Multispeciality Dental Hospital, near Vijaya Theater Road, Chowrastha, Hanamkonda, Warangal, Telangana 506001
             </p>
             <ul className="mt-4 space-y-2 text-[15px]">
               <li className="flex items-center gap-2">

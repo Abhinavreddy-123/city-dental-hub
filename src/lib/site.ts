@@ -4,7 +4,7 @@ export const SITE = {
   tagline: "Healthy Smiles, Happy Lives",
   established: 2000,
   address:
-    "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, Near Vijay Talkies Road, Hanamakonda Chowrastha, Hanamkonda, Warangal-506001, Telangana",
+    "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, near Vijaya Theater Road, Chowrastha, Hanamkonda, Warangal, Telangana 506001",
   city: "Hanamkonda, Warangal",
   callNow: "+919030493936",
   callNowDisplay: "+91 90304 93936",
@@ -22,11 +22,11 @@ export const SITE = {
   whatsappLink:
     "https://wa.me/917207687844?text=Hi%2C%20I%20would%20like%20to%20book%20an%20appointment%20(from%20website)",
   mapEmbed:
-    "https://www.google.com/maps?q=Shop+No+1,+KR+and+MS+Reddy+Complex,+City+Multispeciality+Dental+Hospital,+Near+Vijay+Talkies+Road,+Hanamakonda+Chowrastha,+Hanamkonda,+Warangal-506001,+Telangana&output=embed",
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3794.442301080182!2d79.56734777508758!3d18.004665684730192!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a334582e9f89bc7%3A0x8d173120ba11937a!2sCity%20Dental%20Clinic!5e0!3m2!1sen!2sin!4v1798694852240!5m2!1sen!2sin",
   socials: {
     facebook: "https://facebook.com/",
     instagram: "https://instagram.com/",
-    google: "https://www.google.com/maps?q=Shop+No+#1,+KR+&+MS+Reddy+Complex,+City+Multispeciality+Dental+Hospital,+Near+Vijay+Talkies+Road,+Hanamakonda+Chowrastha,+Hanamkonda,+Warangal-506001,+Telangana",
+    google: "https://www.google.com/maps?q=Shop+No+%231,+KR+%26+MS+Reddy+Complex,+City+Multispeciality+Dental+Hospital,+near+Vijaya+Theater+Road,+Chowrastha,+Hanamkonda,+Warangal,+Telangana+506001",
   },
 } as const;
 

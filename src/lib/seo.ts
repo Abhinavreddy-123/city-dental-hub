@@ -59,8 +59,8 @@ export function dentistSchema() {
     telephone: SITE.callNow,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "KR & MS Reddy Complex, Vijaya Talkies Road",
-      addressLocality: "Hanamkonda, Warangal",
+      streetAddress: "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, near Vijaya Theater Road, Chowrastha, Hanamkonda, Warangal, Telangana 506001",
+      addressLocality: "Hanamkonda",
       addressRegion: "Telangana",
       postalCode: "506001",
       addressCountry: "IN",

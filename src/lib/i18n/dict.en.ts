@@ -47,7 +47,7 @@ export const en = {
     patientReviews: "Patient Reviews",
     reachUs: "Reach us",
     address:
-      "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, Near Vijay Talkies Road, Hanamakonda Chowrastha, Hanamkonda, Warangal-506001, Telangana",
+      "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, near Vijaya Theater Road, Chowrastha, Hanamkonda, Warangal, Telangana 506001",
     help: "Help",
     privacy: "Privacy Policy",
     terms: "Terms of Service",

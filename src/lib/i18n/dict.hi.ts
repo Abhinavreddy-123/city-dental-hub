@@ -38,7 +38,7 @@ export const hi: Dict = {
     patientReviews: "मरीज़ों के रिव्यू",
     reachUs: "हमारा पता",
     address:
-      "शॉप नं. 1, के.आर. एंड एम.एस. रेड्डी कॉम्प्लेक्स, सिटी मल्टीस्पेशलिटी डेंटल हॉस्पिटल, विजय टॉकीज़ रोड के पास, हनमकोंडा चौरस्ता, हनमकोंडा, वारंगल - 506001, तेलंगाना",
+      "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, near Vijaya Theater Road, Chowrastha, Hanamkonda, Warangal, Telangana 506001",
     help: "सहायता",
     privacy: "प्राइवेसी पॉलिसी",
     terms: "सेवा की शर्तें",

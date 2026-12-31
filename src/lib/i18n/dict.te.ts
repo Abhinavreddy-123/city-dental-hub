@@ -39,7 +39,7 @@ export const te: Dict = {
     patientReviews: "పేషెంట్ల రివ్యూలు",
     reachUs: "మా చిరునామా",
     address:
-      "షాప్ నం. 1, కె.ఆర్ & ఎం.ఎస్ రెడ్డి కాంప్లెక్స్, సిటీ మల్టీస్పెషాలిటీ డెంటల్ హాస్పిటల్, విజయ్ టాకీస్ రోడ్ దగ్గర, హనుమకొండ చౌరస్తా, హనుమకొండ, వరంగల్ - 506001, తెలంగాణ",
+      "Shop No #1, KR & MS Reddy Complex, City Multispeciality Dental Hospital, near Vijaya Theater Road, Chowrastha, Hanamkonda, Warangal, Telangana 506001",
     help: "సహాయం",
     privacy: "ప్రైవసీ పాలసీ",
     terms: "నిబంధనలు",
