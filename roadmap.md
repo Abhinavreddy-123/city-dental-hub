@@ -59,3 +59,4 @@
 - [x] Inspect live policies and remove the public INSERT policy; keep staff policies and stored rows.
 - [x] Confirm no callers remain and retire getApprovedReviews with 404.
 - [x] Verified four remaining policies and both unchanged stored reviews; 83 automated tests pass, including isolated write-denial/admin-moderation checks. Both retired endpoints return 404 through HTTP and browser RPC; code review clean.
+- [x] Additional legacy Python checks: six passed; the reminder integration test failed creating its fixture (HTTP 400), before any reminder claim. Left unrelated reminder code unchanged.
